@@ -1,0 +1,19 @@
+# itonami-kaikei-ontology
+
+Palantir OSDK (`@osdk/maker@0.94.0` / `@osdk/generator@2.95.0` / `@osdk/client@2.95.0`, `.mts` + `pnpm`) ontology and `AWAI-4003` addendum v0.2 in-process Foundry v2 engine for `cloud-itonami/app-itonami-kaikei`.
+
+- **Yataverse Registry ID**: `itonami-kaikei`
+- **Ontology RID**: `ri.ontology.yataverse.ontology.itonami-kaikei`
+- **Source Folder (under `~/github/workspaces`)**: `kanji/itonami-kaikei-ontology`
+
+## Implemented Standards & Guarantees
+- **AWAI-4171 (ZB6-033 / ZB6-035 / ZB6-036)**: Zero destructive delete actions in `ontology.mts`; `deletePostedEntry` fails closed (`POSTED_ENTRY_DELETE_FORBIDDEN`) and appends a rejected audit row; reversals append an opposing `KaikeiJournalEntry` after human approval (`card`); statutory exports fail closed if `maskCounterparties` is requested.
+- **AWAI-4151 / AWAI-4152**: `resetLedgerWorkspace` requires human `card+reauth` and retains `KaikeiAuditRecord`, `KaikeiTaxFilingDraft`, and `KaikeiEvidenceDocument` (explicitly preserving missing-original markers).
+- **AWAI-4076 (PR #23)**: Fiscal-year isolation (2025 vs 2026), `maker !== approver`, manual submission checklist, `autoSubmitProhibited: true`.
+- **AWAI-4003 Addendum v0.2**: In-process Foundry v2 `fetchFn` over `https://local.itonami.invalid` with AES-256-GCM AEAD, strictly unique 96-bit nonces, host-bound AAD, canonical `cid:sha256` verification, anti-rollback anchor, and zero external network egress on the product path (`127.0.0.1:8788` loopback strictly limited to `syntheticConformanceOnly: true`).
+
+## Commands (`21mbp`, Node 24 + pnpm)
+```sh
+PATH="/opt/homebrew/opt/node@24/bin:$HOME/.local/bin:$PATH" pnpm run generate:sdk
+PATH="/opt/homebrew/opt/node@24/bin:$HOME/.local/bin:$PATH" pnpm run check
+```
