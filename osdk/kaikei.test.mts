@@ -277,17 +277,17 @@ test("AWAI-4003 addendum v0.2: AEAD, CID, anti-rollback, virtual origin, and loo
   // Snapshot + reload preserves data cleanly
   const snap = clientHandle.host.exportEncryptedSnapshot();
   const reloaded = new InProcessFoundryHost({ keyBytes, storeId: "kaikei-sec-store" });
-  reloaded.restoreEncryptedSnapshot(snap, keyBytes, snap.commitSeq);
+  await reloaded.restoreEncryptedSnapshot(snap, keyBytes, snap.commitSeq);
   assert.equal(reloaded.readRow("KaikeiLedger", "l-sec")?.entityName, "Sec");
 
   // Wrong key fails closed
-  assert.throws(
+  await assert.rejects(
     () => reloaded.restoreEncryptedSnapshot(snap, randomBytes(32), snap.commitSeq),
     (err: unknown) => err instanceof InProcessFoundryError && err.code === "KEY_MISSING_OR_MISMATCH",
   );
 
   // Rollback commit seq fails closed
-  assert.throws(
+  await assert.rejects(
     () => reloaded.restoreEncryptedSnapshot({ ...snap, commitSeq: snap.commitSeq - 1 }, keyBytes, snap.commitSeq),
     (err: unknown) => err instanceof InProcessFoundryError && err.code === "ROLLBACK_DETECTED",
   );
@@ -295,8 +295,10 @@ test("AWAI-4003 addendum v0.2: AEAD, CID, anti-rollback, virtual origin, and loo
   // CID tamper fails closed & preserves existing store
   const raw = reloaded.getRawEntryCopy("KaikeiLedger", "l-sec")!;
   reloaded.overwriteRawEntryForTest("KaikeiLedger", "l-sec", { ...raw, cid: "cid:sha256:tampered" });
-  assert.throws(
-    () => reloaded.readRow("KaikeiLedger", "l-sec"),
+  // Rows stay decrypted in memory; a tampered durable entry is refused when it is restored.
+  const tamperedSnap = reloaded.exportEncryptedSnapshot();
+  await assert.rejects(
+    () => new InProcessFoundryHost({ keyBytes, storeId: "kaikei-sec-store" }).restoreEncryptedSnapshot(tamperedSnap, keyBytes),
     (err: unknown) => err instanceof InProcessFoundryError && err.code === "CID_MISMATCH",
   );
 

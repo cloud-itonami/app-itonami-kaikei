@@ -26,6 +26,6 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 10.17.1
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --store-dir ~/.pnpm-store
       - name: SDK determinism, types, OSDK tests, conformance
         run: pnpm run check

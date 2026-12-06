@@ -24,5 +24,8 @@
     "@types/node": "24.13.2",
     "nbb": "1.5.211",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303"
   }
 }
