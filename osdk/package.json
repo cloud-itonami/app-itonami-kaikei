@@ -22,5 +22,8 @@
     "@osdk/maker": "0.94.0",
     "@types/node": "24.13.2",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#b381248df77479f1a4d386c4686a324cbe441a32"
   }
 }

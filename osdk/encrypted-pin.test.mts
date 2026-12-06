@@ -112,10 +112,10 @@ test("restore fails closed: wrong key, other store, tampered pack, rollback, den
 
   // A flipped ciphertext byte, repacked so the CAR and digest are valid again, still fails the AEAD.
   const snapshot = host.exportEncryptedSnapshot();
-  const sealed = sealSnapshotPack(snapshot, keyBytes);
+  const sealed = await sealSnapshotPack(snapshot, keyBytes);
   const tampered = Uint8Array.from(sealed.car);
   tampered[tampered.length - 20]! ^= 0x01;
-  assert.throws(() => openSnapshotPack(tampered, keyBytes, { appScope: snapshot.appScope, storeId: snapshot.storeId, ontologyRid: snapshot.ontologyRid }),
+  await assert.rejects(() => openSnapshotPack(tampered, keyBytes, { appScope: snapshot.appScope, storeId: snapshot.storeId, ontologyRid: snapshot.ontologyRid }),
     (e: unknown) => e instanceof InProcessFoundryError && ["CID_MISMATCH", "PACK_MALFORMED"].includes(e.code));
 
   // Rollback: a host that has seen a newer commit refuses the older pack.
