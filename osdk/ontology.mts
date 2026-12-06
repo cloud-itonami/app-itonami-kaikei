@@ -1,4 +1,10 @@
 import { defineCreateObjectAction, defineLink, defineModifyObjectAction, defineObject } from "@osdk/maker";
+import { ACCOUNT_CLASSES } from "./kaikei-rules.mts";
+
+const oneOf = (values: readonly string[]) => ({
+  type: "oneOf" as const,
+  oneOf: values.map((value) => ({ label: value, value: { type: "string" as const, string: value } })),
+});
 
 const str = () => ({ type: "string" as const });
 const ts = () => ({ type: "timestamp" as const });
@@ -274,8 +280,14 @@ export const createKaikeiAccount = defineCreateObjectAction({
   objectType: kaikeiAccount,
   apiName: "create-kaikei-account",
   displayName: "Create Kaikei Account",
-  description: "Register an account in the chart of accounts.",
+  description:
+    "Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.",
   primaryKeyOption: "userInput",
+  parameterOrdering: ["accountId", "ledgerId", "code", "nameJa", "category", "normalSide", "taxCategory", "active"],
+  parameterConfiguration: {
+    category: { customParameterType: "string", required: true, allowedValues: oneOf(ACCOUNT_CLASSES) },
+    normalSide: { customParameterType: "string", required: true, allowedValues: oneOf(["debit", "credit"]) },
+  },
 });
 
 export const recordJournalEntry = defineCreateObjectAction({

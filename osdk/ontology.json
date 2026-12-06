@@ -6343,15 +6343,119 @@
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "text",
-                        "text": {
-                          "type": "text",
-                          "text": {}
+                        "type": "oneOf",
+                        "oneOf": {
+                          "type": "oneOf",
+                          "oneOf": {
+                            "labelledValues": [
+                              {
+                                "label": "current-asset",
+                                "value": {
+                                  "type": "string",
+                                  "string": "current-asset"
+                                }
+                              },
+                              {
+                                "label": "non-current-asset",
+                                "value": {
+                                  "type": "string",
+                                  "string": "non-current-asset"
+                                }
+                              },
+                              {
+                                "label": "deferred-asset",
+                                "value": {
+                                  "type": "string",
+                                  "string": "deferred-asset"
+                                }
+                              },
+                              {
+                                "label": "current-liability",
+                                "value": {
+                                  "type": "string",
+                                  "string": "current-liability"
+                                }
+                              },
+                              {
+                                "label": "non-current-liability",
+                                "value": {
+                                  "type": "string",
+                                  "string": "non-current-liability"
+                                }
+                              },
+                              {
+                                "label": "equity",
+                                "value": {
+                                  "type": "string",
+                                  "string": "equity"
+                                }
+                              },
+                              {
+                                "label": "revenue",
+                                "value": {
+                                  "type": "string",
+                                  "string": "revenue"
+                                }
+                              },
+                              {
+                                "label": "cost-of-sales",
+                                "value": {
+                                  "type": "string",
+                                  "string": "cost-of-sales"
+                                }
+                              },
+                              {
+                                "label": "operating-expense",
+                                "value": {
+                                  "type": "string",
+                                  "string": "operating-expense"
+                                }
+                              },
+                              {
+                                "label": "non-operating-income",
+                                "value": {
+                                  "type": "string",
+                                  "string": "non-operating-income"
+                                }
+                              },
+                              {
+                                "label": "non-operating-expense",
+                                "value": {
+                                  "type": "string",
+                                  "string": "non-operating-expense"
+                                }
+                              },
+                              {
+                                "label": "extraordinary-gain",
+                                "value": {
+                                  "type": "string",
+                                  "string": "extraordinary-gain"
+                                }
+                              },
+                              {
+                                "label": "extraordinary-loss",
+                                "value": {
+                                  "type": "string",
+                                  "string": "extraordinary-loss"
+                                }
+                              },
+                              {
+                                "label": "income-tax",
+                                "value": {
+                                  "type": "string",
+                                  "string": "income-tax"
+                                }
+                              }
+                            ],
+                            "otherValueAllowed": {
+                              "allowed": false
+                            }
+                          }
                         }
                       },
                       "required": {
-                        "type": "notRequired",
-                        "notRequired": {}
+                        "type": "required",
+                        "required": {}
                       }
                     }
                   },
@@ -6371,15 +6475,35 @@
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "text",
-                        "text": {
-                          "type": "text",
-                          "text": {}
+                        "type": "oneOf",
+                        "oneOf": {
+                          "type": "oneOf",
+                          "oneOf": {
+                            "labelledValues": [
+                              {
+                                "label": "debit",
+                                "value": {
+                                  "type": "string",
+                                  "string": "debit"
+                                }
+                              },
+                              {
+                                "label": "credit",
+                                "value": {
+                                  "type": "string",
+                                  "string": "credit"
+                                }
+                              }
+                            ],
+                            "otherValueAllowed": {
+                              "allowed": false
+                            }
+                          }
                         }
                       },
                       "required": {
-                        "type": "notRequired",
-                        "notRequired": {}
+                        "type": "required",
+                        "required": {}
                       }
                     }
                   },
@@ -6461,7 +6585,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Register an account in the chart of accounts.",
+              "description": "Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.",
               "displayName": "Create Kaikei Account",
               "icon": {
                 "type": "blueprint",

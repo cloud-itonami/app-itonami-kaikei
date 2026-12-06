@@ -26,7 +26,7 @@ export namespace createKaikeiAccount {
     category: {
       displayName: 'Category';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     code: {
@@ -50,7 +50,7 @@ export namespace createKaikeiAccount {
     normalSide: {
       displayName: 'NormalSide';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     taxCategory: {
@@ -62,14 +62,14 @@ export namespace createKaikeiAccount {
   };
 
   /**
-   * Register an account in the chart of accounts.
+   * Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.
    */
   export interface Params {
     readonly accountId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly category?: ActionParam.PrimitiveType<'string'> | null;
+    readonly category: ActionParam.PrimitiveType<'string'>;
 
     readonly code?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -77,7 +77,7 @@ export namespace createKaikeiAccount {
 
     readonly nameJa?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly normalSide?: ActionParam.PrimitiveType<'string'> | null;
+    readonly normalSide: ActionParam.PrimitiveType<'string'>;
 
     readonly taxCategory?: ActionParam.PrimitiveType<'string'> | null;
   }
@@ -85,7 +85,7 @@ export namespace createKaikeiAccount {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register an account in the chart of accounts.
+     * Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createKaikeiAccount.Params,
@@ -100,7 +100,7 @@ export namespace createKaikeiAccount {
 }
 
 /**
- * Register an account in the chart of accounts.
+ * Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -108,17 +108,17 @@ export namespace createKaikeiAccount {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [accountId]
  * @param {ActionParam.PrimitiveType<"boolean">} [active]
- * @param {ActionParam.PrimitiveType<"string">} [category]
+ * @param {ActionParam.PrimitiveType<"string">} category
  * @param {ActionParam.PrimitiveType<"string">} [code]
  * @param {ActionParam.PrimitiveType<"string">} [ledgerId]
  * @param {ActionParam.PrimitiveType<"string">} [nameJa]
- * @param {ActionParam.PrimitiveType<"string">} [normalSide]
+ * @param {ActionParam.PrimitiveType<"string">} normalSide
  * @param {ActionParam.PrimitiveType<"string">} [taxCategory]
  */
 export interface createKaikeiAccount extends ActionDefinition<createKaikeiAccount.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createKaikeiAccount';
-    description: 'Register an account in the chart of accounts.';
+    description: 'Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.';
     displayName: 'Create Kaikei Account';
     modifiedEntities: {
       KaikeiAccount: {
