@@ -1,0 +1,3 @@
+;; Stops nbb from walking up to the repository nbb.edn (git deps via
+;; babashka). extract.cljs reads src/kaikei/core.cljk with a text shim only.
+{}

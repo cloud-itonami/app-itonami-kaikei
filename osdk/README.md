@@ -20,3 +20,17 @@ The Foundry v2 API stays on the device (Jun, 2026-12-06). `createSnapshotPinner(
 PATH="/opt/homebrew/opt/node@24/bin:$HOME/.local/bin:$PATH" pnpm run generate:sdk
 PATH="/opt/homebrew/opt/node@24/bin:$HOME/.local/bin:$PATH" pnpm run check
 ```
+
+## Spec ⇔ implementation conformance
+
+`kaikei-rules.mts` states the accounting rules the OSDK domain engine enforces
+(account classes and their normal side, consumption-tax rate by date and kind,
+qualified-invoice registration number format, input-tax deduction percent,
+journal amount validity). `conformance/conformance.test.mts` runs the same
+inputs through `src/kaikei/core.cljk` (via `conformance/extract.cljs` under
+nbb, no kbb engine) and fails when the two answer differently, or when the
+ontology's `create-kaikei-account` enum drifts from `kaikei.core/classes`.
+
+```sh
+pnpm run check:conformance
+```

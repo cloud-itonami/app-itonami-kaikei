@@ -44,7 +44,7 @@ test("Kaikei full lifecycle via official @osdk/client + AWAI-4171 / AWAI-4151 / 
     ledgerId: "ledger-2025",
     code: "101",
     nameJa: "現金",
-    category: "asset",
+    category: "current-asset",
     normalSide: "debit",
     taxCategory: "non-taxable",
     actor: agent,
@@ -59,6 +59,38 @@ test("Kaikei full lifecycle via official @osdk/client + AWAI-4171 / AWAI-4151 / 
     taxCategory: "taxable-10",
     actor: agent,
   });
+
+  // Spec ⇔ implementation rules (kaikei-rules.mts, checked against kaikei.core by the conformance gate)
+  await assert.rejects(
+    () =>
+      svc.createAccount({
+        accountId: "acct-bad-side",
+        ledgerId: "ledger-2025",
+        code: "102",
+        nameJa: "普通預金",
+        category: "current-asset",
+        normalSide: "credit",
+        taxCategory: "non-taxable",
+        actor: agent,
+      }),
+    (err: unknown) => err instanceof KaikeiDomainError && err.code === "ACCOUNT_NORMAL_SIDE_MISMATCH",
+  );
+  await assert.rejects(
+    () =>
+      svc.postJournalEntry({
+        entryId: "je-food-2027",
+        ledgerId: "ledger-2025",
+        fiscalYear: 2025,
+        entryDate: "2027-04-01",
+        description: "軽減税率の確定していない日付",
+        debitAccountId: "acct-cash",
+        creditAccountId: "acct-sales",
+        amountMinor: 1080,
+        taxKind: "reduced-food",
+        actor: agent,
+      }),
+    (err: unknown) => err instanceof KaikeiDomainError && err.code === "TAX_RATE_UNKNOWN",
+  );
 
   await svc.postJournalEntry({
     entryId: "je-1",
@@ -194,6 +226,22 @@ test("Kaikei full lifecycle via official @osdk/client + AWAI-4171 / AWAI-4151 / 
   assert.equal(draft2025.status, "draft");
   assert.equal(draft2026.status, "approved-for-manual-submit");
   assert.equal(draft2026.autoSubmitProhibited, true);
+
+  await assert.rejects(
+    () =>
+      svc.registerEvidence({
+        evidenceId: "ev-bad-reg",
+        ledgerId: "ledger-2025",
+        fiscalYear: 2025,
+        docKind: "invoice",
+        fileName: "synthetic-invoice.pdf",
+        sha256: "b".repeat(64),
+        byteLength: 2048,
+        issuerRegistrationNo: "T123456789012",
+        actor: agent,
+      }),
+    (err: unknown) => err instanceof KaikeiDomainError && err.code === "INVALID_REGISTRATION_NUMBER",
+  );
 
   // AWAI-4151: evidence retention across ledger reset + screen state separation
   await svc.registerEvidence({

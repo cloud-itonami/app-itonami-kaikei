@@ -22,6 +22,16 @@ import {
   updateTaxFilingDraft,
 } from "./sdk/dist/index.js";
 import { KAIKEI_ONTOLOGY_ID } from "./in-process-foundry.mts";
+import {
+  consumptionRateBps,
+  isRegistrationNumber,
+  journalAmountValid,
+  normalSideOf,
+  yyyymmdd,
+  type AccountClass,
+  type NormalSide,
+  type TaxKind,
+} from "./kaikei-rules.mts";
 
 export type ActorKind = "human" | "agent";
 export type ScreenStatus = "loading" | "ready" | "empty" | "error";
@@ -159,12 +169,18 @@ export class KaikeiOntologyService {
     ledgerId: string;
     code: string;
     nameJa: string;
-    category: "asset" | "liability" | "equity" | "revenue" | "expense";
-    normalSide: "debit" | "credit";
+    category: AccountClass;
+    normalSide: NormalSide;
     taxCategory: string;
     actor: KaikeiActor;
   }): Promise<void> {
     assertActor(input.actor);
+    if (normalSideOf(input.category) !== input.normalSide) {
+      throw new KaikeiDomainError(
+        "ACCOUNT_NORMAL_SIDE_MISMATCH",
+        `${input.category} accounts are ${normalSideOf(input.category)}-normal (kaikei.core/normal-sign)`,
+      );
+    }
     const params = {
       accountId: input.accountId,
       ledgerId: input.ledgerId,
@@ -201,6 +217,7 @@ export class KaikeiOntologyService {
     amountMinor: number;
     currency?: string;
     taxRateBps?: number;
+    taxKind?: TaxKind;
     evidenceIds?: string[];
     actor: KaikeiActor;
   }): Promise<void> {
@@ -208,8 +225,17 @@ export class KaikeiOntologyService {
     if (input.debitAccountId === input.creditAccountId) {
       throw new KaikeiDomainError("SAME_DEBIT_CREDIT", "Debit and credit accounts must be distinct");
     }
-    if (!Number.isInteger(input.amountMinor) || input.amountMinor <= 0) {
+    if (!journalAmountValid(input.amountMinor)) {
       throw new KaikeiDomainError("INVALID_AMOUNT", "amountMinor must be a positive integer");
+    }
+    // Without an explicit rate, the rate is the one in force on the entry date
+    // (kaikei.core/consumption-rate), not a fixed 10%.
+    const taxRateBps = input.taxRateBps ?? consumptionRateBps(yyyymmdd(input.entryDate), input.taxKind ?? "standard");
+    if (taxRateBps === null) {
+      throw new KaikeiDomainError(
+        "TAX_RATE_UNKNOWN",
+        `No confirmed ${input.taxKind ?? "standard"} rate for ${input.entryDate}; pass taxRateBps explicitly`,
+      );
     }
     const ledger = await this.client(KaikeiLedger).fetchOne(input.ledgerId);
     if (ledger.fiscalYear !== input.fiscalYear) {
@@ -229,7 +255,7 @@ export class KaikeiOntologyService {
       creditAccountId: input.creditAccountId,
       amountMinor: input.amountMinor,
       currency: input.currency ?? "JPY",
-      taxRateBps: input.taxRateBps ?? 1000,
+      taxRateBps,
       status: "posted",
       reversalOfEntryId: "",
       reversedByEntryId: "",
@@ -443,6 +469,12 @@ export class KaikeiOntologyService {
     assertActor(input.actor);
     if (!/^[0-9a-f]{64}$/i.test(input.sha256)) {
       throw new KaikeiDomainError("INVALID_EVIDENCE_SHA256", "Fail-closed: evidence sha256 must be 64 hex chars");
+    }
+    if (input.issuerRegistrationNo && !isRegistrationNumber(input.issuerRegistrationNo)) {
+      throw new KaikeiDomainError(
+        "INVALID_REGISTRATION_NUMBER",
+        "issuerRegistrationNo must be T + 13 digits (kaikei.core/registration-format?)",
+      );
     }
     const params = {
       evidenceId: input.evidenceId,
