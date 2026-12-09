@@ -306,3 +306,79 @@ test("imports bank statement file locally, keeps lines unposted until approved, 
   assert.deepEqual(pageErrors, []);
   assert.equal(outsideRequests.length, 0, `Unexpected outside requests: ${outsideRequests.join(", ")}`);
 });
+
+test("mounts ontology-derived semantic projection panel, executes actions, and enforces human approval cards", async (t) => {
+  const { page, outsideRequests, pageErrors } = await openApp(t);
+
+  const panel = page.locator("#kaikei-semantic-panel");
+  await panel.waitFor({ state: "visible" });
+  assert.equal(await panel.getAttribute("data-ontology"), "itonami-kaikei");
+  assert.equal(await panel.getAttribute("data-screen"), "kaikei.ledger");
+
+  // Account creation and ledger reset are disabled until a ledger exists
+  const accountFieldset = panel.locator('fieldset[data-action="kaikei.account.create"]');
+  const resetFieldset = panel.locator('fieldset[data-action="kaikei.ledger.reset"]');
+  assert.equal(await accountFieldset.locator('[data-submit="kaikei.account.create"]').isDisabled(), true);
+  assert.equal(await resetFieldset.locator('[data-submit="kaikei.ledger.reset"]').isDisabled(), true);
+  assert.equal(await resetFieldset.getAttribute("data-confirm-mode"), "card+reauth");
+
+  // Dry-run and apply Create Kaikei Ledger through the semantic panel
+  const ledgerFieldset = panel.locator('fieldset[data-action="kaikei.ledger.create"]');
+  await ledgerFieldset.locator('[data-param="ledgerId"]').fill("ledger-ui-2025");
+  await ledgerFieldset.locator('[data-param="fiscalYear"]').fill("2025");
+  await ledgerFieldset.locator('[data-param="entityName"]').fill("合成株式会社");
+  await ledgerFieldset.locator('[data-validate="kaikei.ledger.create"]').click();
+  assert.match(await panel.locator("[data-action-status]").innerText(), /Dry-run 検証に成功/);
+  assert.equal(await panel.locator('[data-object-list="KaikeiLedger"]').count(), 0);
+
+  await ledgerFieldset.locator('[data-submit="kaikei.ledger.create"]').click();
+  await panel.locator('[data-object-list="KaikeiLedger"]').waitFor({ state: "visible" });
+  assert.match(await panel.locator('[data-object-list="KaikeiLedger"]').innerText(), /合成株式会社/);
+  assert.equal(await accountFieldset.locator('[data-submit="kaikei.account.create"]').isDisabled(), false);
+
+  // Create an account using ontology-derived oneOf options (ACCOUNT_CLASSES + debit/credit)
+  await accountFieldset.locator('[data-param="accountId"]').fill("acct-cash");
+  await accountFieldset.locator('[data-param="code"]').fill("101");
+  await accountFieldset.locator('[data-param="nameJa"]').fill("現金");
+  await accountFieldset.locator('[data-param="category"]').selectOption("current-asset");
+  await accountFieldset.locator('[data-param="normalSide"]').selectOption("debit");
+  await accountFieldset.locator('[data-submit="kaikei.account.create"]').click();
+  await panel.locator('[data-object-list="KaikeiAccount"]').waitFor({ state: "visible" });
+  assert.match(await panel.locator('[data-object-list="KaikeiAccount"]').innerText(), /101 現金/);
+
+  // Switch to journal screen, verify forbidden delete is disabled, post entry, then approve reversal via confirmation card
+  await panel.locator('[data-screen-tab="kaikei.journal"]').click();
+  assert.equal(await panel.getAttribute("data-screen"), "kaikei.journal");
+  assert.equal(await panel.locator('[data-submit="kaikei.journal.delete"]').isDisabled(), true);
+
+  const postFieldset = panel.locator('fieldset[data-action="kaikei.journal.post"]');
+  await postFieldset.locator('[data-param="entryId"]').fill("je-ui-1");
+  await postFieldset.locator('[data-param="entryDate"]').fill("2025-05-01");
+  await postFieldset.locator('[data-param="description"]').fill("合成売上");
+  await postFieldset.locator('[data-param="debitAccountId"]').fill("acct-cash");
+  await postFieldset.locator('[data-param="creditAccountId"]').fill("acct-sales");
+  await postFieldset.locator('[data-param="amountMinor"]').fill("11000");
+  await postFieldset.locator('[data-submit="kaikei.journal.post"]').click();
+  await panel.locator('[data-object-list="KaikeiJournalEntry"]').waitFor({ state: "visible" });
+
+  // Trigger approval-gated reversal (confirmMode = "card") -> opens modal dialog -> human approves
+  const reverseFieldset = panel.locator('fieldset[data-action="kaikei.journal.reverse"]');
+  assert.equal(await reverseFieldset.locator('[data-submit="kaikei.journal.reverse"]').isDisabled(), false);
+  await reverseFieldset.locator('[data-param="description"]').fill("訂正確認");
+  await reverseFieldset.locator('[data-submit="kaikei.journal.reverse"]').click();
+
+  const dialog = panel.locator("dialog.kk-semantic-confirmation");
+  await dialog.waitFor({ state: "visible" });
+  assert.equal(await dialog.getAttribute("data-confirm-mode"), "card");
+  assert.match(await dialog.innerText(), /元仕訳は削除せず、反対仕訳を追記/);
+  await dialog.locator('[data-decision="approve"]').click();
+  await dialog.waitFor({ state: "hidden" });
+
+  const journalText = await panel.locator('[data-object-list="KaikeiJournalEntry"]').innerText();
+  assert.match(journalText, /je-ui-1[\s\S]*reversed/);
+  assert.match(journalText, /je-ui-1-rev[\s\S]*reversal/);
+  assert.match(await panel.locator("[data-audit-list]").innerText(), /approvedBy=browser-operator/);
+
+  assert.deepEqual(pageErrors, []);
+  assert.equal(outsideRequests.length, 0, `Unexpected outside requests: ${outsideRequests.join(", ")}`);
+});

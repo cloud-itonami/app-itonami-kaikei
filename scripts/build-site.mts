@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { dirname, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -311,6 +312,44 @@ for (const entry of sourceEntries) {
   copyFile(join(root, entry.from), join(outDir, entry.to));
 }
 
+// Emit browser-safe ESM modules for the ontology-derived semantic projection layer.
+function emitBrowserTsModule(
+  srcRelPath: string,
+  destRelPath: string,
+  rewrites: ReadonlyArray<readonly [RegExp, string]> = [],
+): void {
+  const raw = readFileSync(join(root, srcRelPath), "utf8");
+  let stripped = stripTypeScriptTypes(raw, { mode: "strip" });
+  for (const [pattern, replacement] of rewrites) {
+    stripped = stripped.replace(pattern, replacement);
+  }
+  const dest = join(outDir, destRelPath);
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, stripped, "utf8");
+}
+
+const ontologyJsonRaw = readFileSync(join(root, "osdk", "ontology.json"), "utf8");
+mkdirSync(join(outDir, "semantic"), { recursive: true });
+writeFileSync(
+  join(outDir, "semantic", "ontology-ir.js"),
+  `// Derived from osdk/ontology.json (compiled from osdk/ontology.mts).\nexport default ${ontologyJsonRaw};\n`,
+  "utf8",
+);
+emitBrowserTsModule("osdk/kaikei-rules.mts", "semantic/kaikei-rules.js");
+emitBrowserTsModule("osdk/domain-contracts.mts", "semantic/domain-contracts.js");
+emitBrowserTsModule("semantic/session.mts", "semantic/session.js", [
+  [/from\s+["']\.\.\/osdk\/ontology\.json["']\s+with\s*\{\s*type:\s*["']json["']\s*\}/g, 'from "./ontology-ir.js"'],
+  [/from\s+["']\.\.\/osdk\/domain-contracts\.mts["']/g, 'from "./domain-contracts.js"'],
+  [/from\s+["']\.\.\/osdk\/kaikei-rules\.mts["']/g, 'from "./kaikei-rules.js"'],
+]);
+emitBrowserTsModule("semantic/view.mts", "semantic/view.js", [
+  [/from\s+["']\.\/session\.mts["']/g, 'from "./session.js"'],
+]);
+emitBrowserTsModule("semantic/browser.mts", "semantic/browser.js", [
+  [/from\s+["']\.\/session\.mts["']/g, 'from "./session.js"'],
+  [/from\s+["']\.\/view\.mts["']/g, 'from "./view.js"'],
+]);
+
 const ddsCss = resolveDdsCss();
 const appCss = readAppCss(readFileSync(pageCljkPath, "utf8"));
 const vendorScripts = vendorFiles.map((f) => `    <script src="./vendor/${f}"></script>`).join("\n");
@@ -345,6 +384,8 @@ ${scittleScripts}
         </section>
       </div>
     </div>
+    <div id="kaikei-semantic-root" class="kk-app"></div>
+    <script type="module" src="./semantic/browser.js"></script>
   </body>
 </html>
 `;
