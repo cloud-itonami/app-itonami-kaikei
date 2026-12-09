@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build-site.mts",
     "test": "kbb --backend sci --classpath src:test:../../kotoba-lang/text/src test/run_tests.cljk",
+    "test:semantic": "node --test test/semantic-kaikei.test.mts",
     "test:browser": "node --test test/*.browser.mts",
     "check:guest": "../../kotoba-lang/amu/bin/amu check aiueos/kaikei_journal.cljk",
     "test:guest": "../../kotoba-lang/amu/bin/amu test aiueos/kaikei_journal.cljk --fuel 4096",

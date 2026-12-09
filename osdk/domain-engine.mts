@@ -33,13 +33,51 @@ import {
   type TaxKind,
 } from "./kaikei-rules.mts";
 
-export type ActorKind = "human" | "agent";
-export type ScreenStatus = "loading" | "ready" | "empty" | "error";
+import {
+  KAIKEI_ACTION_POLICIES,
+  KAIKEI_FORBIDDEN_OPS,
+  KAIKEI_ONTOLOGY_API_NAME,
+  KAIKEI_SCREEN_IDS,
+  KAIKEI_SCREEN_LABELS,
+  deriveOntologyOperations,
+  type ActionPolicy,
+  type ActorKind,
+  type CompiledOntologyIr,
+  type ConfirmMode,
+  type ForbiddenOperationContract,
+  type KaikeiActionApiName,
+  type KaikeiActor,
+  type KaikeiOperationName,
+  type KaikeiScreenId,
+  type OperationContract,
+  type ParameterContract,
+  type ParameterDataType,
+  type ParameterOption,
+  type ScreenStatus,
+} from "./domain-contracts.mts";
 
-export interface KaikeiActor {
-  kind: ActorKind;
-  id: string;
-}
+export {
+  KAIKEI_ACTION_POLICIES,
+  KAIKEI_FORBIDDEN_OPS,
+  KAIKEI_ONTOLOGY_API_NAME,
+  KAIKEI_SCREEN_IDS,
+  KAIKEI_SCREEN_LABELS,
+  deriveOntologyOperations,
+  type ActionPolicy,
+  type ActorKind,
+  type CompiledOntologyIr,
+  type ConfirmMode,
+  type ForbiddenOperationContract,
+  type KaikeiActionApiName,
+  type KaikeiActor,
+  type KaikeiOperationName,
+  type KaikeiScreenId,
+  type OperationContract,
+  type ParameterContract,
+  type ParameterDataType,
+  type ParameterOption,
+  type ScreenStatus,
+};
 
 export class KaikeiDomainError extends Error {
   readonly code: string;
@@ -51,7 +89,7 @@ export class KaikeiDomainError extends Error {
 }
 
 export interface KaikeiScreenState {
-  "screen/id": "kaikei.ledger" | "kaikei.journal" | "kaikei.evidence" | "kaikei.tax" | "kaikei.audit";
+  "screen/id": KaikeiScreenId;
   "screen/status": ScreenStatus;
   ops: string[];
   disabledOps: Array<{ op: string; disabledReason: string }>;
@@ -314,7 +352,8 @@ export class KaikeiOntologyService {
     if (original.status === "reversed" || original.reversedByEntryId) {
       throw new KaikeiDomainError("ALREADY_REVERSED", `Entry ${input.originalEntryId} is already reversed`);
     }
-    const op = "kaikei.journal.reverse";
+    const policy = KAIKEI_ACTION_POLICIES["mark-journal-entry-reversed"];
+    const op = policy.op;
     const boundArgs = {
       ledgerId: input.ledgerId,
       originalEntryId: input.originalEntryId,
@@ -330,7 +369,7 @@ export class KaikeiOntologyService {
       swapCreditAccountId: original.debitAccountId,
       amountMinor: original.amountMinor,
       reason: input.reason,
-      disclosure: "元仕訳は削除せず、反対仕訳を追記し双方を関連付けます（AWAI-4171）。",
+      disclosure: policy.disclosure,
     };
 
     const cardParams = {
@@ -340,7 +379,7 @@ export class KaikeiOntologyService {
       targetObjectApiName: "KaikeiJournalEntry",
       targetObjectId: input.originalEntryId,
       argsSha256,
-      confirmMode: "card",
+      confirmMode: policy.confirmMode,
       requestedByKind: input.requestedBy.kind,
       requestedById: input.requestedBy.id,
       decidedByHumanId: "",
@@ -706,13 +745,13 @@ export class KaikeiOntologyService {
     return {
       "screen/id": screenId,
       "screen/status": hasRows ? "ready" : "empty",
-      ops: ["kaikei.journal.post", "kaikei.journal.reverse", "kaikei.tax.approve-manual-submit", "kaikei.export.statutory"],
-      disabledOps: [
-        {
-          op: "kaikei.journal.delete",
-          disabledReason: "AWAI-4171 (ZB6-033/035): 確定仕訳の無痕跡削除は禁止（反対仕訳のみ許可）",
-        },
+      ops: [
+        KAIKEI_ACTION_POLICIES["record-journal-entry"].op,
+        KAIKEI_ACTION_POLICIES["mark-journal-entry-reversed"].op,
+        KAIKEI_ACTION_POLICIES["update-tax-filing-draft"].op,
+        KAIKEI_ACTION_POLICIES["record-statutory-export"].op,
       ],
+      disabledOps: KAIKEI_FORBIDDEN_OPS.map(({ op, disabledReason }) => ({ op, disabledReason })),
       pendingApprovals: approvalsPage.data.map((a) => ({
         approvalId: a.approvalId,
         op: a.op ?? "",
