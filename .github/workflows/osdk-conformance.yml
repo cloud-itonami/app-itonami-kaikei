@@ -1,0 +1,31 @@
+name: osdk-conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # OSDK spec ⇔ implementation conformance (osdk/conformance/). Runs
+  # src/kaikei/core.cljk under nbb and compares it with the rules the OSDK
+  # domain engine enforces; fails when either side moves alone.
+  osdk-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: osdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - run: pnpm install --frozen-lockfile --store-dir ~/.pnpm-store
+      - name: SDK determinism, types, OSDK tests, conformance
+        run: pnpm run check

@@ -52,6 +52,7 @@ npm test
 
 `npm test` は kbb で adapter・形式・帳票・画面・MCP を確かめる。guest は
 `npm run test:guest`（amu、3 target）と `npm run test:guest-parity`（wasm）で確かめる。
+ブラウザの画面動作は `pnpm install && pnpm run build && pnpm run test:browser`（ヘッドレス Chrome、外部通信ゼロ）で確かめる。
 
 **主張しないこと:**
 

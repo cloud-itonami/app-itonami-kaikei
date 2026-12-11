@@ -130,6 +130,27 @@
 .tax-checklist li{border-block-end:1px solid var(--tax-border);padding:.55rem 0;}
 .tax-error{border-inline-start:4px solid #8a2622;padding:.55rem;margin:1rem 0;color:#8a2622;background:#fff4f3;}
 .tax-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+.kk-semantic{margin-top:1.5rem;}
+.kk-semantic-tabs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0;}
+.kk-semantic-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem;margin:1rem 0;}
+.kk-semantic-action{border:1px solid var(--color-neutral-solid-gray-200,#ddd);border-radius:.5rem;padding:1rem;margin:0;min-width:0;}
+.kk-semantic-action[disabled]{opacity:.72;background:var(--color-neutral-solid-gray-50,#f7f7f7);}
+.kk-semantic-action legend{font-weight:700;padding:0 .25rem;}
+.kk-semantic-desc,.kk-semantic-muted{font-size:.875rem;color:var(--color-neutral-solid-gray-700,#555);margin:.25rem 0 .75rem;line-height:1.5;}
+.kk-semantic-confirm-badge{font-size:.8125rem;padding:.375rem .5rem;border-radius:.25rem;background:var(--color-primitive-yellow-50,#fffbe6);border:1px solid var(--color-primitive-orange-600,#c60);margin:.5rem 0;}
+.kk-semantic-fields{display:grid;gap:.5rem;margin:.5rem 0 .75rem;}
+.kk-semantic-field{display:grid;gap:.25rem;}
+.kk-semantic-label{font-size:.8125rem;font-weight:700;}
+.kk-semantic-input,.kk-semantic-select{padding:.375rem .5rem;border:1px solid var(--color-neutral-solid-gray-400,#999);border-radius:.25rem;font:inherit;width:100%;box-sizing:border-box;background:var(--color-neutral-white,#fff);}
+.kk-semantic-buttons{margin-top:.75rem;}
+.kk-semantic-objects{margin:.75rem 0;}
+.kk-semantic-list{margin:.25rem 0 .75rem;padding-left:1.25rem;font-size:.875rem;line-height:1.6;}
+.kk-semantic-audit-list{margin:.5rem 0 0;padding-left:1.5rem;font-size:.8125rem;font-family:ui-monospace,monospace;line-height:1.6;}
+.kk-semantic-confirmation{max-width:34rem;width:calc(100% - 2rem);border:2px solid var(--color-neutral-solid-gray-400,#666);}
+.kk-semantic-confirm-meta{display:grid;grid-template-columns:auto 1fr;gap:.25rem .75rem;font-size:.875rem;margin:.75rem 0;}
+.kk-semantic-confirm-meta dt{font-weight:700;}
+.kk-semantic-confirm-meta dd{margin:0;overflow-wrap:anywhere;}
+.kk-semantic-reauth{margin:.75rem 0;font-size:.875rem;}
 @media print{
 body *{visibility:hidden;}
 .kk-invoice,.kk-invoice *{visibility:visible;}

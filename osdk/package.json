@@ -1,0 +1,31 @@
+{
+  "name": "itonami-kaikei-ontology",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "generate:sdk": "node generate-sdk.mts --write && pnpm run build:sdk",
+    "build:sdk": "tsc --module NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",
+    "check:sdk": "node generate-sdk.mts",
+    "check:types": "pnpm run build:sdk && tsc --noEmit",
+    "test": "pnpm run build:sdk && node --test kaikei.test.mts encrypted-pin.test.mts",
+    "check": "pnpm run check:sdk && pnpm run check:types && node --test kaikei.test.mts encrypted-pin.test.mts && pnpm run check:conformance",
+    "check:conformance": "node --test conformance/conformance.test.mts"
+  },
+  "devDependencies": {
+    "@osdk/api": "2.95.0",
+    "@osdk/client": "2.95.0",
+    "@osdk/generator": "2.95.0",
+    "@osdk/generator-converters.ontologyir": "2.95.0",
+    "@osdk/maker": "0.94.0",
+    "@types/node": "24.13.2",
+    "nbb": "1.5.211",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303"
+  }
+}
