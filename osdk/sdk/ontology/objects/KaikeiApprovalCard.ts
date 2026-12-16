@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KaikeiLedger } from './KaikeiLedger.js';
-import type { KaikeiAuditRecord } from './KaikeiAuditRecord.js';
+import type { KaikeiJournalEntry } from './KaikeiJournalEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,24 +18,24 @@ import type {
 export namespace KaikeiApprovalCard {
   export type PropertyKeys =
     | 'approvalId'
-    | 'argsSha256'
-    | 'confirmMode'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decidedByHumanId'
-    | 'dryRunSummaryJson'
-    | 'expiresAt'
-    | 'honestDisclosure'
+    | 'decidedBy'
+    | 'decision'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'governanceStatus'
     | 'ledgerId'
-    | 'op'
-    | 'requestedById'
-    | 'requestedByKind'
-    | 'status'
-    | 'targetObjectApiName'
-    | 'targetObjectId';
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestedBy'
+    | 'targetId'
+    | 'targetType'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly auditRecords: KaikeiAuditRecord.ObjectSet;
-    readonly ledger: $SingleLinkAccessor<KaikeiLedger>;
+    readonly approvalCards: KaikeiJournalEntry.ObjectSet;
   }
 
   export interface Props {
@@ -49,15 +48,9 @@ export namespace KaikeiApprovalCard {
     /**
      *   property status: active
      *
-     *   display name: 'ArgsSha256'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly argsSha256: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConfirmMode'
-     */
-    readonly confirmMode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +60,33 @@ export namespace KaikeiApprovalCard {
     /**
      *   property status: active
      *
-     *   display name: 'DecidedByHumanId'
+     *   display name: 'DecidedBy'
      */
-    readonly decidedByHumanId: $PropType['string'] | undefined;
+    readonly decidedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DryRunSummaryJson'
+     *   display name: 'Decision'
      */
-    readonly dryRunSummaryJson: $PropType['string'] | undefined;
+    readonly decision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExpiresAt'
+     *   display name: 'EgressPermitted'
      */
-    readonly expiresAt: $PropType['timestamp'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HonestDisclosure'
+     *   display name: 'ExecutionMode'
      */
-    readonly honestDisclosure: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,39 +96,45 @@ export namespace KaikeiApprovalCard {
     /**
      *   property status: active
      *
-     *   display name: 'Op'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly op: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedById'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requestedById: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedByKind'
+     *   display name: 'RequestedBy'
      */
-    readonly requestedByKind: $PropType['string'] | undefined;
+    readonly requestedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'TargetId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly targetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetObjectApiName'
+     *   display name: 'TargetType'
      */
-    readonly targetObjectApiName: $PropType['string'] | undefined;
+    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetObjectId'
+     *   display name: 'UpdatedAt'
      */
-    readonly targetObjectId: $PropType['string'] | undefined;
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -160,7 +165,7 @@ export interface KaikeiApprovalCard extends $ObjectTypeDefinition {
     strictProps: KaikeiApprovalCard.StrictProps;
     requiredProps: 'approvalId';
     apiName: 'KaikeiApprovalCard';
-    description: undefined;
+    description: 'Approval workflow card tracking the lifecycle of a journal entry, tax filing, or statutory export requiring human sign-off.';
     displayName: 'Kaikei Approval Card';
     icon: {
       type: 'blueprint';
@@ -168,11 +173,14 @@ export interface KaikeiApprovalCard extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      auditRecords: $ObjectMetadata.Link<KaikeiAuditRecord, true>;
-      ledger: $ObjectMetadata.Link<KaikeiLedger, false>;
+      approvalCards: $ObjectMetadata.Link<KaikeiJournalEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'approvalId';
@@ -187,15 +195,9 @@ export interface KaikeiApprovalCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArgsSha256'
+       *   display name: 'CanonicalTargetId'
        */
-      argsSha256: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConfirmMode'
-       */
-      confirmMode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,27 +207,33 @@ export interface KaikeiApprovalCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecidedByHumanId'
+       *   display name: 'DecidedBy'
        */
-      decidedByHumanId: $PropertyDef<'string', 'nullable', 'single'>;
+      decidedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DryRunSummaryJson'
+       *   display name: 'Decision'
        */
-      dryRunSummaryJson: $PropertyDef<'string', 'nullable', 'single'>;
+      decision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExpiresAt'
+       *   display name: 'EgressPermitted'
        */
-      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HonestDisclosure'
+       *   display name: 'ExecutionMode'
        */
-      honestDisclosure: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,43 +243,49 @@ export interface KaikeiApprovalCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Op'
+       *   display name: 'OntologyVerificationState'
        */
-      op: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedById'
+       *   display name: 'RepositoryAnchorId'
        */
-      requestedById: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedByKind'
+       *   display name: 'RequestedBy'
        */
-      requestedByKind: $PropertyDef<'string', 'nullable', 'single'>;
+      requestedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'TargetId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      targetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetObjectApiName'
+       *   display name: 'TargetType'
        */
-      targetObjectApiName: $PropertyDef<'string', 'nullable', 'single'>;
+      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetObjectId'
+       *   display name: 'UpdatedAt'
        */
-      targetObjectId: $PropertyDef<'string', 'nullable', 'single'>;
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiApprovalCard';
     status: 'ACTIVE';
-    titleProperty: 'op';
+    titleProperty: 'approvalId';
     type: 'object';
     visibility: undefined;
   };

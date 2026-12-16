@@ -7,52 +7,27 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
-import type { KaikeiJournalEntry } from '../objects/KaikeiJournalEntry.js';
 
 export namespace markJournalEntryReversed {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    amountMinor: {
-      displayName: 'AmountMinor';
+    approvalId: {
+      displayName: 'ApprovalId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
-    };
-    createdById: {
-      displayName: 'CreatedById';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    createdByKind: {
-      displayName: 'CreatedByKind';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    creditAccountId: {
-      displayName: 'CreditAccountId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    currency: {
-      displayName: 'Currency';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    debitAccountId: {
-      displayName: 'DebitAccountId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     description: {
       displayName: 'Description';
@@ -60,59 +35,71 @@ export namespace markJournalEntryReversed {
       nullable: true;
       type: 'string';
     };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     entryDate: {
       displayName: 'EntryDate';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
-    evidenceIdsJson: {
-      displayName: 'EvidenceIdsJson';
+    entryId: {
+      displayName: 'EntryId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'string';
+    };
+    executionMode: {
+      displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     fiscalYear: {
       displayName: 'FiscalYear';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     ledgerId: {
       displayName: 'LedgerId';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    objectToModifyParameter: {
-      displayName: 'Modify object';
-      multiplicity: false;
       nullable: false;
-      type: ActionMetadata.DataType.Object<KaikeiJournalEntry>;
+      type: 'string';
     };
-    reversalOfEntryId: {
-      displayName: 'ReversalOfEntryId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    reversedByEntryId: {
-      displayName: 'ReversedByEntryId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    totalCredit: {
+      displayName: 'TotalCredit';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'double';
     };
-    taxRateBps: {
-      displayName: 'TaxRateBps';
+    totalDebit: {
+      displayName: 'TotalDebit';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -120,53 +107,57 @@ export namespace markJournalEntryReversed {
       nullable: true;
       type: 'timestamp';
     };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Link an existing posted entry to its reversing entry without deleting history (AWAI-4171).
+   * Mark an existing journal entry as reversed, creating a compensating entry if needed.
    */
   export interface Params {
-    readonly amountMinor?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly approvalId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly createdAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly createdById?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly createdByKind?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly creditAccountId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly currency?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly debitAccountId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly description?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly entryDate?: ActionParam.PrimitiveType<'string'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceIdsJson?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entryDate: ActionParam.PrimitiveType<'string'>;
 
-    readonly fiscalYear?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly entryId: ActionParam.PrimitiveType<'string'>;
 
-    readonly ledgerId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly objectToModifyParameter: ActionParam.ObjectType<KaikeiJournalEntry>;
+    readonly fiscalYear: ActionParam.PrimitiveType<'integer'>;
 
-    readonly reversalOfEntryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reversedByEntryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ledgerId: ActionParam.PrimitiveType<'string'>;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taxRateBps?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalCredit?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly totalDebit?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Link an existing posted entry to its reversing entry without deleting history (AWAI-4171).
+     * Mark an existing journal entry as reversed, creating a compensating entry if needed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markJournalEntryReversed.Params,
@@ -181,40 +172,39 @@ export namespace markJournalEntryReversed {
 }
 
 /**
- * Link an existing posted entry to its reversing entry without deleting history (AWAI-4171).
+ * Mark an existing journal entry as reversed, creating a compensating entry if needed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [amountMinor]
- * @param {ActionParam.PrimitiveType<"timestamp">} [createdAt]
- * @param {ActionParam.PrimitiveType<"string">} [createdById]
- * @param {ActionParam.PrimitiveType<"string">} [createdByKind]
- * @param {ActionParam.PrimitiveType<"string">} [creditAccountId]
- * @param {ActionParam.PrimitiveType<"string">} [currency]
- * @param {ActionParam.PrimitiveType<"string">} [debitAccountId]
+ * @param {ActionParam.PrimitiveType<"string">} [approvalId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} [description]
- * @param {ActionParam.PrimitiveType<"string">} [entryDate]
- * @param {ActionParam.PrimitiveType<"string">} [evidenceIdsJson]
- * @param {ActionParam.PrimitiveType<"integer">} [fiscalYear]
- * @param {ActionParam.PrimitiveType<"string">} [ledgerId]
- * @param {ActionParam.ObjectType<KaikeiJournalEntry>} objectToModifyParameter
- * @param {ActionParam.PrimitiveType<"string">} [reversalOfEntryId]
- * @param {ActionParam.PrimitiveType<"string">} [reversedByEntryId]
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"integer">} [taxRateBps]
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entryDate
+ * @param {ActionParam.PrimitiveType<"string">} entryId
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} fiscalYear
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} ledgerId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [totalCredit]
+ * @param {ActionParam.PrimitiveType<"double">} [totalDebit]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface markJournalEntryReversed extends ActionDefinition<markJournalEntryReversed.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markJournalEntryReversed';
-    description: 'Link an existing posted entry to its reversing entry without deleting history (AWAI-4171).';
+    description: 'Mark an existing journal entry as reversed, creating a compensating entry if needed.';
     displayName: 'Mark Journal Entry Reversed';
     modifiedEntities: {
       KaikeiJournalEntry: {
-        created: false;
-        modified: true;
+        created: true;
+        modified: false;
       };
     };
     parameters: markJournalEntryReversed.ParamsDefinition;

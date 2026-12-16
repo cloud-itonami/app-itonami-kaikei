@@ -1,0 +1,84 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-kaikei
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.kaikeiaccountingledger.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-kaikei")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 12)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2111)
+    (:md/sha256 "33a8876382aa9a2e3ec47c33617f621388c9854015603679113d84c52ab1654c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 12724)
+    (:md/sha256 "8b37b14f1de847862a728fe4de9bce7dcfa9c10f8039fd80fc10e8ae30a7589c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 65386)
+    (:md/sha256 "d22010768bc669401e50c7695ac5e59175540e1037cc61b27dbc220d3dd0bb77"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/client-runtime-stage-review.md")
+    (:md/role :doc)
+    (:md/bytes 7211)
+    (:md/sha256 "c79846e18bf7c4ae8b2a507e384d17e1ae9414f2b9c61fb8818ee53e4fbc1046"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/kakutei-shinkoku-boundary.md")
+    (:md/role :doc)
+    (:md/bytes 8296)
+    (:md/sha256 "1e1ef5c0d8d60cb236d8232df25b64763ea0622e36573c80fd2341f58680c410"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/native-journal-slice.md")
+    (:md/role :doc)
+    (:md/bytes 1466)
+    (:md/sha256 "fd0288c8326b01e1e7c1019cc69821011e9fe92a03f4dcaef21c439f329abddf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 6509)
+    (:md/sha256 "e0cebc1544f82a76bc5689b99a168fe03216f92378fe047ad7e80c5ca0032282"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "experiments/README.md")
+    (:md/role :readme)
+    (:md/bytes 18039)
+    (:md/sha256 "cfcd1327f218fd58335274044991743c58b732c0342b5c364fe59d2f08c5e625"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1927)
+    (:md/sha256 "8f71085caf806550379c777170fab13a736661e26872a9734007317480c67a24"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "hermes/profiles/kaikei/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2317)
+    (:md/sha256 "f2c3a87e858c7758b911a393f9604554ece9783368f6a53b7c18d2b55b58c44e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "plugins/kaikei-kakutei/skills/kaikei-kakutei/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 1799)
+    (:md/sha256 "4f83c2a8dcf454749c2d4e93fae4302bcfbafe16fe5973aa72e6458fdeb9e14c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "test/fixtures/README.md")
+    (:md/role :readme)
+    (:md/bytes 11743)
+    (:md/sha256 "04bf848e5af1d19352ec21b8390d8e666304ee6fc424461c46020c9f53d0c254"))
+
+)

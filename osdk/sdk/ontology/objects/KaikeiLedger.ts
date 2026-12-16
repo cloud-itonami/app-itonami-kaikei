@@ -3,13 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KaikeiAccount } from './KaikeiAccount.js';
 import type { KaikeiJournalEntry } from './KaikeiJournalEntry.js';
-import type { KaikeiEvidenceDocument } from './KaikeiEvidenceDocument.js';
-import type { KaikeiStatementImport } from './KaikeiStatementImport.js';
 import type { KaikeiInvoice } from './KaikeiInvoice.js';
 import type { KaikeiTaxFilingDraft } from './KaikeiTaxFilingDraft.js';
-import type { KaikeiApprovalCard } from './KaikeiApprovalCard.js';
-import type { KaikeiAuditRecord } from './KaikeiAuditRecord.js';
-import type { KaikeiStatutoryExport } from './KaikeiStatutoryExport.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -26,24 +23,28 @@ import type {
 export namespace KaikeiLedger {
   export type PropertyKeys =
     | 'accountingStandard'
+    | 'canonicalTargetId'
+    | 'createdAt'
     | 'currency'
+    | 'egressPermitted'
     | 'entityName'
+    | 'executionMode'
     | 'fiscalYear'
+    | 'governanceStatus'
     | 'lastSeq'
     | 'ledgerId'
-    | 'retentionBoundaryPolicy'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'status'
-    | 'updatedAt';
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
     readonly accounts: KaikeiAccount.ObjectSet;
-    readonly approvalCards: KaikeiApprovalCard.ObjectSet;
-    readonly auditRecords: KaikeiAuditRecord.ObjectSet;
-    readonly evidenceDocuments: KaikeiEvidenceDocument.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly invoices: KaikeiInvoice.ObjectSet;
     readonly journalEntries: KaikeiJournalEntry.ObjectSet;
-    readonly statementImports: KaikeiStatementImport.ObjectSet;
-    readonly statutoryExports: KaikeiStatutoryExport.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly taxFilingDrafts: KaikeiTaxFilingDraft.ObjectSet;
   }
 
@@ -57,9 +58,27 @@ export namespace KaikeiLedger {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Currency'
      */
     readonly currency: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +88,21 @@ export namespace KaikeiLedger {
     /**
      *   property status: active
      *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'FiscalYear'
      */
     readonly fiscalYear: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +118,15 @@ export namespace KaikeiLedger {
     /**
      *   property status: active
      *
-     *   display name: 'RetentionBoundaryPolicy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retentionBoundaryPolicy: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +139,12 @@ export namespace KaikeiLedger {
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +175,7 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
     strictProps: KaikeiLedger.StrictProps;
     requiredProps: 'ledgerId';
     apiName: 'KaikeiLedger';
-    description: undefined;
+    description: 'Top-level accounting ledger container holding fiscal-year configuration, currency, accounting standard, and retention boundary policy for a single entity.';
     displayName: 'Kaikei Ledger';
     icon: {
       type: 'blueprint';
@@ -140,17 +183,18 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
       accounts: $ObjectMetadata.Link<KaikeiAccount, true>;
-      approvalCards: $ObjectMetadata.Link<KaikeiApprovalCard, true>;
-      auditRecords: $ObjectMetadata.Link<KaikeiAuditRecord, true>;
-      evidenceDocuments: $ObjectMetadata.Link<KaikeiEvidenceDocument, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       invoices: $ObjectMetadata.Link<KaikeiInvoice, true>;
       journalEntries: $ObjectMetadata.Link<KaikeiJournalEntry, true>;
-      statementImports: $ObjectMetadata.Link<KaikeiStatementImport, true>;
-      statutoryExports: $ObjectMetadata.Link<KaikeiStatutoryExport, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       taxFilingDrafts: $ObjectMetadata.Link<KaikeiTaxFilingDraft, true>;
     };
     pluralDisplayName: '';
@@ -166,9 +210,27 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Currency'
        */
       currency: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +240,21 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'FiscalYear'
        */
       fiscalYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +270,15 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetentionBoundaryPolicy'
+       *   display name: 'OntologyVerificationState'
        */
-      retentionBoundaryPolicy: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,10 +291,16 @@ export interface KaikeiLedger extends $ObjectTypeDefinition {
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiLedger';
     status: 'ACTIVE';
-    titleProperty: 'entityName';
+    titleProperty: 'ledgerId';
     type: 'object';
     visibility: undefined;
   };

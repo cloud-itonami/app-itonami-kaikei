@@ -1,41 +1,165 @@
-import { defineCreateObjectAction, defineLink, defineModifyObjectAction, defineObject } from "@osdk/maker";
-import { ACCOUNT_CLASSES } from "./kaikei-rules.mts";
+import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
+  defineCreateObjectAction,
+  defineLink,
+  defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
+} from "@osdk/maker";
+
+const str = () => ({ type: "string" as const });
+const int = () => ({ type: "integer" as const });
+const dbl = () => ({ type: "double" as const });
+const bool = () => ({ type: "boolean" as const });
+const ts = () => ({ type: "timestamp" as const });
 
 const oneOf = (values: readonly string[]) => ({
   type: "oneOf" as const,
-  oneOf: values.map((value) => ({ label: value, value: { type: "string" as const, string: value } })),
+  oneOf: values.map((value) => ({
+    label: value,
+    value: { type: "string" as const, string: value },
+  })),
 });
 
-const str = () => ({ type: "string" as const });
-const ts = () => ({ type: "timestamp" as const });
-const int = () => ({ type: "integer" as const });
-const bool = () => ({ type: "boolean" as const });
+const reqStr = () => ({ customParameterType: "string" as const, required: true });
+const reqInt = () => ({ customParameterType: "integer" as const, required: true });
+const reqDbl = () => ({ customParameterType: "double" as const, required: true });
+const reqBool = () => ({ customParameterType: "boolean" as const, required: true });
+const reqTs = () => ({ customParameterType: "timestamp" as const, required: true });
+const reqChoice = (values: readonly string[]) => ({
+  customParameterType: "string" as const,
+  required: true,
+  allowedValues: oneOf(values),
+});
 
-export const kaikeiLedger = defineObject({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
+
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objKaikeiLedger = defineObject({
   apiName: "KaikeiLedger",
   displayName: "Kaikei Ledger",
   pluralDisplayName: "Kaikei Ledgers",
+  description: "Top-level accounting ledger container holding fiscal-year configuration, currency, accounting standard, and retention boundary policy for a single entity.",
   primaryKeyPropertyApiName: "ledgerId",
-  titlePropertyApiName: "entityName",
+  titlePropertyApiName: "ledgerId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     ledgerId: str(),
-    fiscalYear: int(),
     entityName: str(),
+    fiscalYear: int(),
     currency: str(),
     accountingStandard: str(),
     status: str(),
     lastSeq: int(),
-    retentionBoundaryPolicy: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const kaikeiAccount = defineObject({
+export const objKaikeiAccount = defineObject({
   apiName: "KaikeiAccount",
   displayName: "Kaikei Account",
   pluralDisplayName: "Kaikei Accounts",
+  description: "Chart-of-accounts line item with code, Japanese name, category, normal side, and tax classification.",
   primaryKeyPropertyApiName: "accountId",
-  titlePropertyApiName: "nameJa",
+  titlePropertyApiName: "accountId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     accountId: str(),
     ledgerId: str(),
@@ -44,333 +168,402 @@ export const kaikeiAccount = defineObject({
     category: str(),
     normalSide: str(),
     taxCategory: str(),
-    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-export const kaikeiJournalEntry = defineObject({
+export const objKaikeiJournalEntry = defineObject({
   apiName: "KaikeiJournalEntry",
   displayName: "Kaikei Journal Entry",
-  pluralDisplayName: "Kaikei Journal Entries",
+  pluralDisplayName: "Kaikei Journal Entrys",
+  description: "Double-entry journal record with date, description, debit/credit lines, and reversal status.",
   primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "description",
+  titlePropertyApiName: "entryId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     entryId: str(),
     ledgerId: str(),
     fiscalYear: int(),
     entryDate: str(),
     description: str(),
-    debitAccountId: str(),
-    creditAccountId: str(),
-    amountMinor: int(),
-    currency: str(),
-    taxRateBps: int(),
-    status: str(),
-    reversalOfEntryId: str(),
-    reversedByEntryId: str(),
-    evidenceIdsJson: str(),
-    createdByKind: str(),
-    createdById: str(),
+    totalDebit: dbl(),
+    totalCredit: dbl(),
+    approvalId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const kaikeiEvidenceDocument = defineObject({
-  apiName: "KaikeiEvidenceDocument",
-  displayName: "Kaikei Evidence Document",
-  pluralDisplayName: "Kaikei Evidence Documents",
-  primaryKeyPropertyApiName: "evidenceId",
-  titlePropertyApiName: "fileName",
-  properties: {
-    evidenceId: str(),
-    ledgerId: str(),
-    fiscalYear: int(),
-    docKind: str(),
-    fileName: str(),
-    sha256: str(),
-    byteLength: int(),
-    storageState: str(),
-    issuerRegistrationNo: str(),
-    invoiceMatchStatus: str(),
-    retainedOnLedgerReset: bool(),
-    recordedAt: ts(),
-  },
-});
-
-export const kaikeiStatementImport = defineObject({
-  apiName: "KaikeiStatementImport",
-  displayName: "Kaikei Statement Import",
-  pluralDisplayName: "Kaikei Statement Imports",
-  primaryKeyPropertyApiName: "importId",
-  titlePropertyApiName: "sourceKind",
-  properties: {
-    importId: str(),
-    ledgerId: str(),
-    sourceKind: str(),
-    sha256: str(),
-    rowCount: int(),
-    reconciledCount: int(),
-    status: str(),
-    importedAt: ts(),
-  },
-});
-
-export const kaikeiInvoice = defineObject({
+export const objKaikeiInvoice = defineObject({
   apiName: "KaikeiInvoice",
   displayName: "Kaikei Invoice",
   pluralDisplayName: "Kaikei Invoices",
+  description: "Qualified invoice record with line items, tax classification, and reconciliation status against journal entries.",
   primaryKeyPropertyApiName: "invoiceId",
-  titlePropertyApiName: "counterpartyName",
+  titlePropertyApiName: "invoiceId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     invoiceId: str(),
     ledgerId: str(),
-    direction: str(),
-    counterpartyName: str(),
-    registrationNumber: str(),
-    qualifiedInvoiceValid: bool(),
-    subtotalMinor: int(),
-    taxMinor: int(),
-    totalMinor: int(),
+    invoiceNumber: str(),
+    invoiceDate: str(),
     dueDate: str(),
-    status: str(),
-    journalEntryId: str(),
+    totalAmount: dbl(),
+    taxAmount: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const kaikeiTaxFilingDraft = defineObject({
+export const objKaikeiTaxFilingDraft = defineObject({
   apiName: "KaikeiTaxFilingDraft",
   displayName: "Kaikei Tax Filing Draft",
   pluralDisplayName: "Kaikei Tax Filing Drafts",
+  description: "Draft tax filing document with consumption tax breakdown, filing period, and approval workflow state.",
   primaryKeyPropertyApiName: "filingId",
-  titlePropertyApiName: "taxType",
+  titlePropertyApiName: "filingId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     filingId: str(),
     ledgerId: str(),
-    fiscalYear: int(),
-    taxType: str(),
-    grossIncomeMinor: int(),
-    deductionsMinor: int(),
-    estimatedTaxMinor: int(),
-    status: str(),
-    preparedByKind: str(),
-    preparedById: str(),
-    approvedByHumanId: str(),
-    manualChecklistCompleted: bool(),
-    autoSubmitProhibited: bool(),
+    filingPeriodStart: str(),
+    filingPeriodEnd: str(),
+    outputTax: dbl(),
+    inputTax: dbl(),
+    netTax: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const kaikeiApprovalCard = defineObject({
+export const objKaikeiApprovalCard = defineObject({
   apiName: "KaikeiApprovalCard",
   displayName: "Kaikei Approval Card",
   pluralDisplayName: "Kaikei Approval Cards",
+  description: "Approval workflow card tracking the lifecycle of a journal entry, tax filing, or statutory export requiring human sign-off.",
   primaryKeyPropertyApiName: "approvalId",
-  titlePropertyApiName: "op",
+  titlePropertyApiName: "approvalId",
+  implementsInterfaces: interfaceMapping,
   properties: {
     approvalId: str(),
+    targetType: str(),
+    targetId: str(),
     ledgerId: str(),
-    op: str(),
-    targetObjectApiName: str(),
-    targetObjectId: str(),
-    argsSha256: str(),
-    confirmMode: str(),
-    requestedByKind: str(),
-    requestedById: str(),
-    decidedByHumanId: str(),
-    status: str(),
-    honestDisclosure: str(),
-    dryRunSummaryJson: str(),
+    requestedBy: str(),
+    decidedBy: str(),
+    decision: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
-    expiresAt: ts(),
+    updatedAt: ts(),
   },
 });
 
-export const kaikeiAuditRecord = defineObject({
-  apiName: "KaikeiAuditRecord",
-  displayName: "Kaikei Audit Record",
-  pluralDisplayName: "Kaikei Audit Records",
-  primaryKeyPropertyApiName: "auditId",
-  titlePropertyApiName: "op",
-  properties: {
-    auditId: str(),
-    ledgerId: str(),
-    seq: int(),
-    op: str(),
-    actionApiName: str(),
-    targetObjectApiName: str(),
-    targetObjectId: str(),
-    argsSha256: str(),
-    actorKind: str(),
-    actorId: str(),
-    approvalId: str(),
-    outcome: str(),
-    summary: str(),
-    retainedOnReset: bool(),
-    recordedAt: ts(),
+export const linkLedgerHasAccount = defineLink({
+  apiName: "ledgerHasAccount",
+  one: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "accounts",
+      displayName: "accounts",
+      pluralDisplayName: "accounts",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objKaikeiAccount,
+    metadata: {
+      apiName: "ledger",
+      displayName: "ledger",
+      pluralDisplayName: "ledger",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "ledgerId",
 });
 
-export const kaikeiStatutoryExport = defineObject({
-  apiName: "KaikeiStatutoryExport",
-  displayName: "Kaikei Statutory Export",
-  pluralDisplayName: "Kaikei Statutory Exports",
-  primaryKeyPropertyApiName: "exportId",
-  titlePropertyApiName: "format",
-  properties: {
-    exportId: str(),
-    ledgerId: str(),
-    fiscalYear: int(),
-    format: str(),
-    unmaskedStatutoryFields: bool(),
-    entryCount: int(),
-    sha256: str(),
-    exportedByKind: str(),
-    exportedAt: ts(),
+export const linkLedgerHasJournalEntry = defineLink({
+  apiName: "ledgerHasJournalEntry",
+  one: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "journalEntries",
+      displayName: "journalEntries",
+      pluralDisplayName: "journalEntries",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objKaikeiJournalEntry,
+    metadata: {
+      apiName: "ledger",
+      displayName: "ledger",
+      pluralDisplayName: "ledger",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "ledgerId",
 });
 
-function link(
-  apiName: string,
-  one: ReturnType<typeof defineObject>,
-  list: string,
-  many: ReturnType<typeof defineObject>,
-  single: string,
-  foreignKey: string,
-) {
-  return defineLink({
-    apiName,
-    one: { object: one, metadata: { apiName: list } },
-    toMany: { object: many, metadata: { apiName: single } },
-    manyForeignKeyProperty: foreignKey,
-  });
-}
+export const linkLedgerHasInvoice = defineLink({
+  apiName: "ledgerHasInvoice",
+  one: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "invoices",
+      displayName: "invoices",
+      pluralDisplayName: "invoices",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKaikeiInvoice,
+    metadata: {
+      apiName: "ledger",
+      displayName: "ledger",
+      pluralDisplayName: "ledger",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "ledgerId",
+});
 
-export const kaikeiLedgerAccounts = link("kaikei-ledger-accounts", kaikeiLedger, "accounts", kaikeiAccount, "ledger", "ledgerId");
-export const kaikeiLedgerEntries = link("kaikei-ledger-entries", kaikeiLedger, "journalEntries", kaikeiJournalEntry, "ledger", "ledgerId");
-export const kaikeiLedgerEvidence = link("kaikei-ledger-evidence", kaikeiLedger, "evidenceDocuments", kaikeiEvidenceDocument, "ledger", "ledgerId");
-export const kaikeiLedgerImports = link("kaikei-ledger-imports", kaikeiLedger, "statementImports", kaikeiStatementImport, "ledger", "ledgerId");
-export const kaikeiLedgerInvoices = link("kaikei-ledger-invoices", kaikeiLedger, "invoices", kaikeiInvoice, "ledger", "ledgerId");
-export const kaikeiLedgerTaxDrafts = link("kaikei-ledger-tax-drafts", kaikeiLedger, "taxFilingDrafts", kaikeiTaxFilingDraft, "ledger", "ledgerId");
-export const kaikeiLedgerApprovals = link("kaikei-ledger-approvals", kaikeiLedger, "approvalCards", kaikeiApprovalCard, "ledger", "ledgerId");
-export const kaikeiLedgerAudits = link("kaikei-ledger-audits", kaikeiLedger, "auditRecords", kaikeiAuditRecord, "ledger", "ledgerId");
-export const kaikeiLedgerExports = link("kaikei-ledger-exports", kaikeiLedger, "statutoryExports", kaikeiStatutoryExport, "ledger", "ledgerId");
-export const kaikeiEntryInvoices = link("kaikei-entry-invoices", kaikeiJournalEntry, "linkedInvoices", kaikeiInvoice, "journalEntry", "journalEntryId");
-export const kaikeiApprovalAudits = link("kaikei-approval-audits", kaikeiApprovalCard, "auditRecords", kaikeiAuditRecord, "approvalCard", "approvalId");
+export const linkLedgerHasTaxFilingDraft = defineLink({
+  apiName: "ledgerHasTaxFilingDraft",
+  one: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "taxFilingDrafts",
+      displayName: "taxFilingDrafts",
+      pluralDisplayName: "taxFilingDrafts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKaikeiTaxFilingDraft,
+    metadata: {
+      apiName: "ledger",
+      displayName: "ledger",
+      pluralDisplayName: "ledger",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "ledgerId",
+});
 
-// Append-only accounting model (AWAI-4171 / AWAI-4151 / AWAI-4076): zero destructive delete actions.
-export const createKaikeiLedger = defineCreateObjectAction({
-  objectType: kaikeiLedger,
+export const linkApprovalCardTargetsObject = defineLink({
+  apiName: "approvalCardTargetsObject",
+  one: {
+    object: objKaikeiApprovalCard,
+    metadata: {
+      apiName: "approvalCards",
+      displayName: "approvalCards",
+      pluralDisplayName: "approvalCards",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKaikeiJournalEntry,
+    metadata: {
+      apiName: "journalEntry",
+      displayName: "journalEntry",
+      pluralDisplayName: "journalEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "approvalId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kaikeiAccountingLedgerToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kaikeiAccountingLedgerGovernedRecords",
+      displayName: "kaikeiAccountingLedgerGovernedRecords",
+      pluralDisplayName: "kaikeiAccountingLedgerGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kaikeiAccountingLedgerToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kaikeiAccountingLedgerDomainItems",
+      displayName: "kaikeiAccountingLedgerDomainItems",
+      pluralDisplayName: "kaikeiAccountingLedgerDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKaikeiLedger,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionCreateKaikeiLedger = defineCreateObjectAction({
+  objectType: objKaikeiLedger,
   apiName: "create-kaikei-ledger",
   displayName: "Create Kaikei Ledger",
-  description: "Create a fiscal-year accounting ledger with explicit reset retention boundary.",
-  primaryKeyOption: "userInput",
-});
-
-export const updateKaikeiLedger = defineModifyObjectAction({
-  objectType: kaikeiLedger,
-  apiName: "update-kaikei-ledger",
-  displayName: "Update Kaikei Ledger",
-  description: "Update ledger sequence counter or reset status while preserving retained audit/evidence boundaries.",
-});
-
-export const createKaikeiAccount = defineCreateObjectAction({
-  objectType: kaikeiAccount,
-  apiName: "create-kaikei-account",
-  displayName: "Create Kaikei Account",
-  description:
-    "Register an account in the chart of accounts. category is a kaikei.core class; normalSide must equal kaikei.core/normal-sign for it.",
-  primaryKeyOption: "userInput",
-  parameterOrdering: ["accountId", "ledgerId", "code", "nameJa", "category", "normalSide", "taxCategory", "active"],
+  description: "Initialize a new accounting ledger with fiscal year, currency, accounting standard, and retention boundary policy.",
+  status: "active",
   parameterConfiguration: {
-    category: { customParameterType: "string", required: true, allowedValues: oneOf(ACCOUNT_CLASSES) },
-    normalSide: { customParameterType: "string", required: true, allowedValues: oneOf(["debit", "credit"]) },
+    ledgerId: reqStr(),
+    entityName: reqStr(),
+    fiscalYear: reqInt(),
+    currency: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
   },
 });
 
-export const recordJournalEntry = defineCreateObjectAction({
-  objectType: kaikeiJournalEntry,
+export const actionRecordJournalEntry = defineCreateObjectAction({
+  objectType: objKaikeiJournalEntry,
   apiName: "record-journal-entry",
   displayName: "Record Journal Entry",
-  description: "Append a new posted or reversing journal entry.",
-  primaryKeyOption: "userInput",
+  description: "Record a new double-entry journal entry with debit and credit lines, validating that debits equal credits.",
+  status: "active",
+  parameterConfiguration: {
+    entryId: reqStr(),
+    ledgerId: reqStr(),
+    fiscalYear: reqInt(),
+    entryDate: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
-export const markJournalEntryReversed = defineModifyObjectAction({
-  objectType: kaikeiJournalEntry,
+export const actionMarkJournalEntryReversed = defineCreateObjectAction({
+  objectType: objKaikeiJournalEntry,
   apiName: "mark-journal-entry-reversed",
   displayName: "Mark Journal Entry Reversed",
-  description: "Link an existing posted entry to its reversing entry without deleting history (AWAI-4171).",
+  description: "Mark an existing journal entry as reversed, creating a compensating entry if needed.",
+  status: "active",
+  parameterConfiguration: {
+    entryId: reqStr(),
+    ledgerId: reqStr(),
+    fiscalYear: reqInt(),
+    entryDate: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
-export const registerEvidenceDocument = defineCreateObjectAction({
-  objectType: kaikeiEvidenceDocument,
-  apiName: "register-evidence-document",
-  displayName: "Register Evidence Document",
-  description: "Record receipt/invoice evidence metadata and SHA-256 digest retained across ledger resets (AWAI-4151).",
-  primaryKeyOption: "userInput",
-});
-
-export const stageStatementImport = defineCreateObjectAction({
-  objectType: kaikeiStatementImport,
-  apiName: "stage-statement-import",
-  displayName: "Stage Statement Import",
-  description: "Record a read-only statement import batch and SHA-256 digest.",
-  primaryKeyOption: "userInput",
-});
-
-export const recordKaikeiInvoice = defineCreateObjectAction({
-  objectType: kaikeiInvoice,
-  apiName: "record-kaikei-invoice",
-  displayName: "Record Kaikei Invoice",
-  description: "Record an invoice and offline qualified-invoice registration verification result.",
-  primaryKeyOption: "userInput",
-});
-
-export const createTaxFilingDraft = defineCreateObjectAction({
-  objectType: kaikeiTaxFilingDraft,
-  apiName: "create-tax-filing-draft",
-  displayName: "Create Tax Filing Draft",
-  description: "Create an isolated fiscal-year tax filing draft (AWAI-4076; autoSubmitProhibited=true).",
-  primaryKeyOption: "userInput",
-});
-
-export const updateTaxFilingDraft = defineModifyObjectAction({
-  objectType: kaikeiTaxFilingDraft,
-  apiName: "update-tax-filing-draft",
-  displayName: "Update Tax Filing Draft",
-  description: "Record human approval and manual submission checklist completion for a tax filing draft.",
-});
-
-export const requestKaikeiApproval = defineCreateObjectAction({
-  objectType: kaikeiApprovalCard,
+export const actionRequestKaikeiApproval = defineCreateObjectAction({
+  objectType: objKaikeiApprovalCard,
   apiName: "request-kaikei-approval",
   displayName: "Request Kaikei Approval",
-  description: "Create an approval card bound to op, target object, and canonical args SHA-256.",
-  primaryKeyOption: "userInput",
+  description: "Submit an object (journal entry, tax filing draft, or statutory export) for human approval review.",
+  status: "active",
+  parameterConfiguration: {
+    approvalId: reqStr(),
+    targetType: reqStr(),
+    targetId: reqStr(),
+    ledgerId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
-export const decideKaikeiApproval = defineModifyObjectAction({
-  objectType: kaikeiApprovalCard,
+export const actionDecideKaikeiApproval = defineCreateObjectAction({
+  objectType: objKaikeiApprovalCard,
   apiName: "decide-kaikei-approval",
   displayName: "Decide Kaikei Approval",
-  description: "Record a human approval or denial decision on a Kaikei approval card.",
+  description: "Approve or reject a pending approval card, recording the decision and timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    approvalId: reqStr(),
+    targetType: reqStr(),
+    targetId: reqStr(),
+    ledgerId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
-export const recordKaikeiAudit = defineCreateObjectAction({
-  objectType: kaikeiAuditRecord,
-  apiName: "record-kaikei-audit",
-  displayName: "Record Kaikei Audit",
-  description: "Append an immutable audit record retained across ledger resets.",
-  primaryKeyOption: "userInput",
-});
-
-export const recordStatutoryExport = defineCreateObjectAction({
-  objectType: kaikeiStatutoryExport,
-  apiName: "record-statutory-export",
-  displayName: "Record Statutory Export",
-  description: "Record an unmasked statutory ledger/tax export receipt (AWAI-4171 ZB6-036).",
-  primaryKeyOption: "userInput",
+export const actionUpdateTaxFilingDraft = defineCreateObjectAction({
+  objectType: objKaikeiTaxFilingDraft,
+  apiName: "update-tax-filing-draft",
+  displayName: "Update Tax Filing Draft",
+  description: "Update the consumption tax breakdown and net tax amount on a tax filing draft before approval.",
+  status: "active",
+  parameterConfiguration: {
+    filingId: reqStr(),
+    ledgerId: reqStr(),
+    filingPeriodStart: reqStr(),
+    filingPeriodEnd: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });

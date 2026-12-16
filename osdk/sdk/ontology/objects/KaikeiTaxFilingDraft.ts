@@ -17,20 +17,22 @@ import type {
 
 export namespace KaikeiTaxFilingDraft {
   export type PropertyKeys =
-    | 'approvedByHumanId'
-    | 'autoSubmitProhibited'
-    | 'deductionsMinor'
-    | 'estimatedTaxMinor'
+    | 'canonicalTargetId'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'executionMode'
     | 'filingId'
-    | 'fiscalYear'
-    | 'grossIncomeMinor'
+    | 'filingPeriodEnd'
+    | 'filingPeriodStart'
+    | 'governanceStatus'
+    | 'inputTax'
     | 'ledgerId'
-    | 'manualChecklistCompleted'
-    | 'preparedById'
-    | 'preparedByKind'
-    | 'status'
-    | 'taxType'
-    | 'updatedAt';
+    | 'netTax'
+    | 'ontologyVerificationState'
+    | 'outputTax'
+    | 'repositoryAnchorId'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
     readonly ledger: $SingleLinkAccessor<KaikeiLedger>;
@@ -40,27 +42,27 @@ export namespace KaikeiTaxFilingDraft {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovedByHumanId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvedByHumanId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AutoSubmitProhibited'
+     *   display name: 'CreatedAt'
      */
-    readonly autoSubmitProhibited: $PropType['boolean'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeductionsMinor'
+     *   display name: 'EgressPermitted'
      */
-    readonly deductionsMinor: $PropType['integer'] | undefined;
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedTaxMinor'
+     *   display name: 'ExecutionMode'
      */
-    readonly estimatedTaxMinor: $PropType['integer'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +72,27 @@ export namespace KaikeiTaxFilingDraft {
     /**
      *   property status: active
      *
-     *   display name: 'FiscalYear'
+     *   display name: 'FilingPeriodEnd'
      */
-    readonly fiscalYear: $PropType['integer'] | undefined;
+    readonly filingPeriodEnd: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GrossIncomeMinor'
+     *   display name: 'FilingPeriodStart'
      */
-    readonly grossIncomeMinor: $PropType['integer'] | undefined;
+    readonly filingPeriodStart: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'InputTax'
+     */
+    readonly inputTax: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -88,39 +102,39 @@ export namespace KaikeiTaxFilingDraft {
     /**
      *   property status: active
      *
-     *   display name: 'ManualChecklistCompleted'
+     *   display name: 'NetTax'
      */
-    readonly manualChecklistCompleted: $PropType['boolean'] | undefined;
+    readonly netTax: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PreparedById'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly preparedById: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PreparedByKind'
+     *   display name: 'OutputTax'
      */
-    readonly preparedByKind: $PropType['string'] | undefined;
+    readonly outputTax: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TaxType'
-     */
-    readonly taxType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -151,7 +165,7 @@ export interface KaikeiTaxFilingDraft extends $ObjectTypeDefinition {
     strictProps: KaikeiTaxFilingDraft.StrictProps;
     requiredProps: 'filingId';
     apiName: 'KaikeiTaxFilingDraft';
-    description: undefined;
+    description: 'Draft tax filing document with consumption tax breakdown, filing period, and approval workflow state.';
     displayName: 'Kaikei Tax Filing Draft';
     icon: {
       type: 'blueprint';
@@ -159,8 +173,12 @@ export interface KaikeiTaxFilingDraft extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
       ledger: $ObjectMetadata.Link<KaikeiLedger, false>;
     };
@@ -171,27 +189,27 @@ export interface KaikeiTaxFilingDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovedByHumanId'
+       *   display name: 'CanonicalTargetId'
        */
-      approvedByHumanId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AutoSubmitProhibited'
+       *   display name: 'CreatedAt'
        */
-      autoSubmitProhibited: $PropertyDef<'boolean', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeductionsMinor'
+       *   display name: 'EgressPermitted'
        */
-      deductionsMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedTaxMinor'
+       *   display name: 'ExecutionMode'
        */
-      estimatedTaxMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,15 +219,27 @@ export interface KaikeiTaxFilingDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FiscalYear'
+       *   display name: 'FilingPeriodEnd'
        */
-      fiscalYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      filingPeriodEnd: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GrossIncomeMinor'
+       *   display name: 'FilingPeriodStart'
        */
-      grossIncomeMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      filingPeriodStart: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'InputTax'
+       */
+      inputTax: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,43 +249,43 @@ export interface KaikeiTaxFilingDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManualChecklistCompleted'
+       *   display name: 'NetTax'
        */
-      manualChecklistCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      netTax: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PreparedById'
+       *   display name: 'OntologyVerificationState'
        */
-      preparedById: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PreparedByKind'
+       *   display name: 'OutputTax'
        */
-      preparedByKind: $PropertyDef<'string', 'nullable', 'single'>;
+      outputTax: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TaxType'
-       */
-      taxType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiTaxFilingDraft';
     status: 'ACTIVE';
-    titleProperty: 'taxType';
+    titleProperty: 'filingId';
     type: 'object';
     visibility: undefined;
   };
