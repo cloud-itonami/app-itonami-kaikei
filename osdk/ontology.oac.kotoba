@@ -1,0 +1,142 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kaikei
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kaikeiaccountingledger.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "cloud-itonami/app-itonami-kaikei")
+  (:iri-base "https://itonami.cloud/ns/kaikei-accounting-ledger#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :kaikei-accounting-ledger/KaikeiLedger
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/ledgerId)
+    (:required [:kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/entityName :kaikei-accounting-ledger/fiscalYear :kaikei-accounting-ledger/currency :kaikei-accounting-ledger/accountingStandard :kaikei-accounting-ledger/status :kaikei-accounting-ledger/lastSeq])
+    (:invariant "lastSeq >= max(entrySeq) for all journal entries belonging to this ledger")
+    (:meaning "Enforces that a ledger's lastSeq is always greater than or equal to the highest journal entry sequence number within the ledger."))
+
+  (class :kaikei-accounting-ledger/KaikeiAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/accountId)
+    (:required [:kaikei-accounting-ledger/accountId :kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/code :kaikei-accounting-ledger/nameJa :kaikei-accounting-ledger/category :kaikei-accounting-ledger/normalSide :kaikei-accounting-ledger/taxCategory])
+    (:invariant "totalDebit == totalCredit for each KaikeiJournalEntry")
+    (:meaning "Guarantees double-entry bookkeeping integrity by requiring that total debits equal total credits for every journal entry."))
+
+  (class :kaikei-accounting-ledger/KaikeiJournalEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/entryId)
+    (:required [:kaikei-accounting-ledger/entryId :kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/fiscalYear :kaikei-accounting-ledger/entryDate :kaikei-accounting-ledger/description :kaikei-accounting-ledger/totalDebit :kaikei-accounting-ledger/totalCredit :kaikei-accounting-ledger/approvalId])
+    (:invariant "decision is null OR (decidedBy is not null AND decidedAt is not null)")
+    (:meaning "Ensures that an approval card transitions monotonically through its lifecycle states and cannot be re-decided once a decision is recorded."))
+
+  (class :kaikei-accounting-ledger/KaikeiInvoice
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/invoiceId)
+    (:required [:kaikei-accounting-ledger/invoiceId :kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/invoiceNumber :kaikei-accounting-ledger/invoiceDate :kaikei-accounting-ledger/dueDate :kaikei-accounting-ledger/totalAmount :kaikei-accounting-ledger/taxAmount])
+    (:invariant "status == 'approved' implies outputTax is not null AND inputTax is not null AND netTax is not null")
+    (:meaning "Validates that a tax filing draft in approved status has all required tax breakdown fields populated."))
+
+  (class :kaikei-accounting-ledger/KaikeiTaxFilingDraft
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/filingId)
+    (:required [:kaikei-accounting-ledger/filingId :kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/filingPeriodStart :kaikei-accounting-ledger/filingPeriodEnd :kaikei-accounting-ledger/outputTax :kaikei-accounting-ledger/inputTax :kaikei-accounting-ledger/netTax])
+    (:invariant "reconciled == true implies a linked KaikeiJournalEntry exists with matching totalAmount")
+    (:meaning "Ensures that a reconciled invoice is linked to exactly one journal entry and that the invoice total matches the journal entry amount."))
+
+  (class :kaikei-accounting-ledger/KaikeiApprovalCard
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaikei-accounting-ledger/approvalId)
+    (:required [:kaikei-accounting-ledger/approvalId :kaikei-accounting-ledger/targetType :kaikei-accounting-ledger/targetId :kaikei-accounting-ledger/ledgerId :kaikei-accounting-ledger/requestedBy :kaikei-accounting-ledger/decidedBy :kaikei-accounting-ledger/decision])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Approval workflow card tracking the lifecycle of a journal entry, tax filing, or statutory export requiring human sign-off."))
+
+  (relation :kaikei-accounting-ledger/ledgerHasAccount
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:to :kaikei-accounting-ledger/KaikeiAccount)
+    (:foreign-key :kaikei-accounting-ledger/ledgerId))
+
+  (relation :kaikei-accounting-ledger/ledgerHasJournalEntry
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:to :kaikei-accounting-ledger/KaikeiJournalEntry)
+    (:foreign-key :kaikei-accounting-ledger/ledgerId))
+
+  (relation :kaikei-accounting-ledger/ledgerHasInvoice
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:to :kaikei-accounting-ledger/KaikeiInvoice)
+    (:foreign-key :kaikei-accounting-ledger/ledgerId))
+
+  (relation :kaikei-accounting-ledger/ledgerHasTaxFilingDraft
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:to :kaikei-accounting-ledger/KaikeiTaxFilingDraft)
+    (:foreign-key :kaikei-accounting-ledger/ledgerId))
+
+  (relation :kaikei-accounting-ledger/approvalCardTargetsObject
+    (:from :kaikei-accounting-ledger/KaikeiApprovalCard)
+    (:to :kaikei-accounting-ledger/KaikeiJournalEntry)
+    (:foreign-key :kaikei-accounting-ledger/approvalId))
+
+  (cross-relation :kaikei-accounting-ledger/kaikeiAccountingLedgerToRepositoryAnchor
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kaikei-accounting-ledger/repositoryAnchorId))
+
+  (cross-relation :kaikei-accounting-ledger/kaikeiAccountingLedgerToCanonicalParent
+    (:from :kaikei-accounting-ledger/KaikeiLedger)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kaikei-accounting-ledger/canonicalTargetId))
+
+  (action :kaikei-accounting-ledger/create-kaikei-ledger
+    (:target :kaikei-accounting-ledger/KaikeiLedger)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initialize a new accounting ledger with fiscal year, currency, accounting standard, and retention boundary policy."))
+
+  (action :kaikei-accounting-ledger/record-journal-entry
+    (:target :kaikei-accounting-ledger/KaikeiJournalEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new double-entry journal entry with debit and credit lines, validating that debits equal credits."))
+
+  (action :kaikei-accounting-ledger/mark-journal-entry-reversed
+    (:target :kaikei-accounting-ledger/KaikeiJournalEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an existing journal entry as reversed, creating a compensating entry if needed."))
+
+  (action :kaikei-accounting-ledger/request-kaikei-approval
+    (:target :kaikei-accounting-ledger/KaikeiApprovalCard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit an object (journal entry, tax filing draft, or statutory export) for human approval review."))
+
+  (action :kaikei-accounting-ledger/decide-kaikei-approval
+    (:target :kaikei-accounting-ledger/KaikeiApprovalCard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve or reject a pending approval card, recording the decision and timestamp."))
+
+  (action :kaikei-accounting-ledger/update-tax-filing-draft
+    (:target :kaikei-accounting-ledger/KaikeiTaxFilingDraft)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the consumption tax breakdown and net tax amount on a tax filing draft before approval."))
+
+)

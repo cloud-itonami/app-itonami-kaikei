@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KaikeiLedger } from './KaikeiLedger.js';
-import type { KaikeiJournalEntry } from './KaikeiJournalEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,22 +17,24 @@ import type {
 
 export namespace KaikeiInvoice {
   export type PropertyKeys =
-    | 'counterpartyName'
-    | 'direction'
+    | 'canonicalTargetId'
+    | 'createdAt'
     | 'dueDate'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'invoiceDate'
     | 'invoiceId'
-    | 'journalEntryId'
+    | 'invoiceNumber'
     | 'ledgerId'
-    | 'qualifiedInvoiceValid'
-    | 'registrationNumber'
-    | 'status'
-    | 'subtotalMinor'
-    | 'taxMinor'
-    | 'totalMinor'
-    | 'updatedAt';
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'taxAmount'
+    | 'totalAmount'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
-    readonly journalEntry: $SingleLinkAccessor<KaikeiJournalEntry>;
     readonly ledger: $SingleLinkAccessor<KaikeiLedger>;
   }
 
@@ -41,15 +42,15 @@ export namespace KaikeiInvoice {
     /**
      *   property status: active
      *
-     *   display name: 'CounterpartyName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly counterpartyName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Direction'
+     *   display name: 'CreatedAt'
      */
-    readonly direction: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -59,15 +60,39 @@ export namespace KaikeiInvoice {
     /**
      *   property status: active
      *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'InvoiceDate'
+     */
+    readonly invoiceDate: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'InvoiceId'
      */
     readonly invoiceId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'JournalEntryId'
+     *   display name: 'InvoiceNumber'
      */
-    readonly journalEntryId: $PropType['string'] | undefined;
+    readonly invoiceNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,45 +102,39 @@ export namespace KaikeiInvoice {
     /**
      *   property status: active
      *
-     *   display name: 'QualifiedInvoiceValid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly qualifiedInvoiceValid: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registrationNumber: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'TaxAmount'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly taxAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubtotalMinor'
+     *   display name: 'TotalAmount'
      */
-    readonly subtotalMinor: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TaxMinor'
-     */
-    readonly taxMinor: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalMinor'
-     */
-    readonly totalMinor: $PropType['integer'] | undefined;
+    readonly totalAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +165,7 @@ export interface KaikeiInvoice extends $ObjectTypeDefinition {
     strictProps: KaikeiInvoice.StrictProps;
     requiredProps: 'invoiceId';
     apiName: 'KaikeiInvoice';
-    description: undefined;
+    description: 'Qualified invoice record with line items, tax classification, and reconciliation status against journal entries.';
     displayName: 'Kaikei Invoice';
     icon: {
       type: 'blueprint';
@@ -154,10 +173,13 @@ export interface KaikeiInvoice extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
-      journalEntry: $ObjectMetadata.Link<KaikeiJournalEntry, false>;
       ledger: $ObjectMetadata.Link<KaikeiLedger, false>;
     };
     pluralDisplayName: '';
@@ -167,15 +189,15 @@ export interface KaikeiInvoice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CounterpartyName'
+       *   display name: 'CanonicalTargetId'
        */
-      counterpartyName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Direction'
+       *   display name: 'CreatedAt'
        */
-      direction: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +207,39 @@ export interface KaikeiInvoice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'InvoiceDate'
+       */
+      invoiceDate: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'InvoiceId'
        */
       invoiceId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JournalEntryId'
+       *   display name: 'InvoiceNumber'
        */
-      journalEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      invoiceNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,49 +249,43 @@ export interface KaikeiInvoice extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QualifiedInvoiceValid'
+       *   display name: 'OntologyVerificationState'
        */
-      qualifiedInvoiceValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      registrationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'TaxAmount'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      taxAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubtotalMinor'
+       *   display name: 'TotalAmount'
        */
-      subtotalMinor: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TaxMinor'
-       */
-      taxMinor: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalMinor'
-       */
-      totalMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiInvoice';
     status: 'ACTIVE';
-    titleProperty: 'counterpartyName';
+    titleProperty: 'invoiceId';
     type: 'object';
     visibility: undefined;
   };

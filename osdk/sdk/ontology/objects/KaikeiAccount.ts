@@ -17,7 +17,22 @@ import type {
 
 export namespace KaikeiAccount {
   export type PropertyKeys =
-    'accountId' | 'active' | 'category' | 'code' | 'ledgerId' | 'nameJa' | 'normalSide' | 'taxCategory';
+    | 'accountId'
+    | 'canonicalTargetId'
+    | 'category'
+    | 'code'
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'ledgerId'
+    | 'nameJa'
+    | 'normalSide'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'taxCategory'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
     readonly ledger: $SingleLinkAccessor<KaikeiLedger>;
@@ -33,9 +48,9 @@ export namespace KaikeiAccount {
     /**
      *   property status: active
      *
-     *   display name: 'Active'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly active: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,6 +63,30 @@ export namespace KaikeiAccount {
      *   display name: 'Code'
      */
     readonly code: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +108,33 @@ export namespace KaikeiAccount {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'TaxCategory'
      */
     readonly taxCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -102,7 +165,7 @@ export interface KaikeiAccount extends $ObjectTypeDefinition {
     strictProps: KaikeiAccount.StrictProps;
     requiredProps: 'accountId';
     apiName: 'KaikeiAccount';
-    description: undefined;
+    description: 'Chart-of-accounts line item with code, Japanese name, category, normal side, and tax classification.';
     displayName: 'Kaikei Account';
     icon: {
       type: 'blueprint';
@@ -110,8 +173,12 @@ export interface KaikeiAccount extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
       ledger: $ObjectMetadata.Link<KaikeiLedger, false>;
     };
@@ -128,9 +195,9 @@ export interface KaikeiAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Active'
+       *   display name: 'CanonicalTargetId'
        */
-      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -143,6 +210,30 @@ export interface KaikeiAccount extends $ObjectTypeDefinition {
        *   display name: 'Code'
        */
       code: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -164,13 +255,37 @@ export interface KaikeiAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'TaxCategory'
        */
       taxCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiAccount';
     status: 'ACTIVE';
-    titleProperty: 'nameJa';
+    titleProperty: 'accountId';
     type: 'object';
     visibility: undefined;
   };

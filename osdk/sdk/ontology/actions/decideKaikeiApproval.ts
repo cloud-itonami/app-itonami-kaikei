@@ -7,19 +7,18 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
-import type { KaikeiApprovalCard } from '../objects/KaikeiApprovalCard.js';
 
 export namespace decideKaikeiApproval {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    argsSha256: {
-      displayName: 'ArgsSha256';
+    approvalId: {
+      displayName: 'ApprovalId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
-    confirmMode: {
-      displayName: 'ConfirmMode';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -27,122 +26,130 @@ export namespace decideKaikeiApproval {
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    decidedByHumanId: {
-      displayName: 'DecidedByHumanId';
+    decidedBy: {
+      displayName: 'DecidedBy';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    dryRunSummaryJson: {
-      displayName: 'DryRunSummaryJson';
+    decision: {
+      displayName: 'Decision';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
+    egressPermitted: {
+      displayName: 'EgressPermitted';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'boolean';
     };
-    honestDisclosure: {
-      displayName: 'HonestDisclosure';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     ledgerId: {
       displayName: 'LedgerId';
       multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    objectToModifyParameter: {
-      displayName: 'Modify object';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestedBy: {
+      displayName: 'RequestedBy';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetId: {
+      displayName: 'TargetId';
       multiplicity: false;
       nullable: false;
-      type: ActionMetadata.DataType.Object<KaikeiApprovalCard>;
-    };
-    op: {
-      displayName: 'Op';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
-    requestedById: {
-      displayName: 'RequestedById';
+    targetType: {
+      displayName: 'TargetType';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
-    requestedByKind: {
-      displayName: 'RequestedByKind';
+    updatedAt: {
+      displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
-    status: {
-      displayName: 'Status';
+    validationDigest: {
+      displayName: 'ValidationDigest';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    targetObjectApiName: {
-      displayName: 'TargetObjectApiName';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    targetObjectId: {
-      displayName: 'TargetObjectId';
-      multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
   };
 
   /**
-   * Record a human approval or denial decision on a Kaikei approval card.
+   * Approve or reject a pending approval card, recording the decision and timestamp.
    */
   export interface Params {
-    readonly argsSha256?: ActionParam.PrimitiveType<'string'> | null;
+    readonly approvalId: ActionParam.PrimitiveType<'string'>;
 
-    readonly confirmMode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly createdAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decidedByHumanId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly decidedBy?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly dryRunSummaryJson?: ActionParam.PrimitiveType<'string'> | null;
+    readonly decision?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly honestDisclosure?: ActionParam.PrimitiveType<'string'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly ledgerId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly objectToModifyParameter: ActionParam.ObjectType<KaikeiApprovalCard>;
+    readonly ledgerId: ActionParam.PrimitiveType<'string'>;
 
-    readonly op?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requestedById?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requestedByKind?: ActionParam.PrimitiveType<'string'> | null;
+    readonly requestedBy?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly targetId: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetObjectApiName?: ActionParam.PrimitiveType<'string'> | null;
+    readonly targetType: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetObjectId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a human approval or denial decision on a Kaikei approval card.
+     * Approve or reject a pending approval card, recording the decision and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: decideKaikeiApproval.Params,
@@ -157,37 +164,38 @@ export namespace decideKaikeiApproval {
 }
 
 /**
- * Record a human approval or denial decision on a Kaikei approval card.
+ * Approve or reject a pending approval card, recording the decision and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [argsSha256]
- * @param {ActionParam.PrimitiveType<"string">} [confirmMode]
- * @param {ActionParam.PrimitiveType<"timestamp">} [createdAt]
- * @param {ActionParam.PrimitiveType<"string">} [decidedByHumanId]
- * @param {ActionParam.PrimitiveType<"string">} [dryRunSummaryJson]
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
- * @param {ActionParam.PrimitiveType<"string">} [honestDisclosure]
- * @param {ActionParam.PrimitiveType<"string">} [ledgerId]
- * @param {ActionParam.ObjectType<KaikeiApprovalCard>} objectToModifyParameter
- * @param {ActionParam.PrimitiveType<"string">} [op]
- * @param {ActionParam.PrimitiveType<"string">} [requestedById]
- * @param {ActionParam.PrimitiveType<"string">} [requestedByKind]
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"string">} [targetObjectApiName]
- * @param {ActionParam.PrimitiveType<"string">} [targetObjectId]
+ * @param {ActionParam.PrimitiveType<"string">} approvalId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [decidedBy]
+ * @param {ActionParam.PrimitiveType<"string">} [decision]
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} ledgerId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [requestedBy]
+ * @param {ActionParam.PrimitiveType<"string">} targetId
+ * @param {ActionParam.PrimitiveType<"string">} targetType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface decideKaikeiApproval extends ActionDefinition<decideKaikeiApproval.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'decideKaikeiApproval';
-    description: 'Record a human approval or denial decision on a Kaikei approval card.';
+    description: 'Approve or reject a pending approval card, recording the decision and timestamp.';
     displayName: 'Decide Kaikei Approval';
     modifiedEntities: {
       KaikeiApprovalCard: {
-        created: false;
-        modified: true;
+        created: true;
+        modified: false;
       };
     };
     parameters: decideKaikeiApproval.ParamsDefinition;

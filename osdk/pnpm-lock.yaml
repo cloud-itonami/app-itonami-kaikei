@@ -8,31 +8,25 @@ importers:
 
   .:
     dependencies:
-      '@itonami/series-app':
-        specifier: github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303
-        version: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303
-    devDependencies:
       '@osdk/api':
-        specifier: 2.95.0
-        version: 2.95.0
+        specifier: 2.96.0
+        version: 2.96.0
       '@osdk/client':
-        specifier: 2.95.0
-        version: 2.95.0
+        specifier: 2.96.0
+        version: 2.96.0
+    devDependencies:
       '@osdk/generator':
-        specifier: 2.95.0
-        version: 2.95.0
+        specifier: 2.96.0
+        version: 2.96.0
       '@osdk/generator-converters.ontologyir':
-        specifier: 2.95.0
-        version: 2.95.0
+        specifier: 2.96.0
+        version: 2.96.0
       '@osdk/maker':
-        specifier: 0.94.0
-        version: 0.94.0(@types/node@24.13.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+        specifier: 0.95.0
+        version: 0.95.0(@types/node@24.13.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@types/node':
         specifier: 24.13.2
         version: 24.13.2
-      nbb:
-        specifier: 1.5.211
-        version: 1.5.211
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -53,12 +47,6 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303':
-    resolution: {tarball: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303}
-    version: 0.1.3
-    engines: {node: '>=22.18'}
-    hasBin: true
-
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
     engines: {node: '>=6.0.0'}
@@ -69,16 +57,16 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@osdk/api@2.95.0':
-    resolution: {integrity: sha512-YRT9vMhrvFggbyKl4529/w+5q6mDwr98Hsk2Wx1B/8mduCxX6n9IzggTr3vzdNqcWd1HkqYV6mQJ/ExhI4n+zw==}
+  '@osdk/api@2.96.0':
+    resolution: {integrity: sha512-UNaCAwuitfdlYQYkd49D0TYgM/azxMEmKilDCLqKmO08ygVsV/8k+htrbBHZ9yn6xoHsUdfJeYR0VXVA5LR6Ug==}
 
-  '@osdk/client.unstable@2.95.0':
-    resolution: {integrity: sha512-JXRWJeL+FisYdTSbjGARoqeUjmy4L3Tz9ZWMj2F9lwy2Oj0X83L7XcG1X9NNy8S3t2Rh0Ih/zaUeAlAnWJpi2w==}
+  '@osdk/client.unstable@2.96.0':
+    resolution: {integrity: sha512-ogW83CMpN8g0pDizWx5tQ6NtOf1xZTasAePNjRnWNTYaMPDkMTpYjbk5R1vNSNjfYZsdMzYHp3ImM+OTaWOKlw==}
 
-  '@osdk/client@2.95.0':
-    resolution: {integrity: sha512-P95ke9VKJ9vsSEZpg+LOqjVkEbAWvS8LZAaJMIB1sI1suYuTzd3b9yEE98CFEDqKX89WEQyP9fnf5YVsFFzmzA==}
+  '@osdk/client@2.96.0':
+    resolution: {integrity: sha512-Nc1si/qbVgIFypSTZe9PFsdWIWfoyEnTgvXFsKnQ40OLjH+IvgZdnH+kEyx0JgSSTusF8CVXts/dnpY7CoxO5Q==}
     peerDependencies:
-      '@osdk/shared.test': ^2.65.0
+      '@osdk/shared.test': ^2.66.0
     peerDependenciesMeta:
       '@osdk/shared.test':
         optional: true
@@ -116,17 +104,17 @@ packages:
   '@osdk/foundry.ontologies@2.87.0':
     resolution: {integrity: sha512-u/q3XRyW4WLrA8takYiJte0nbd4ZbmKTQlLt445v8MaLMnmzLloYZYHYR0pJhoUyz0tJGsH2nyjnSYnxcVFS+w==}
 
-  '@osdk/generator-converters.ontologyir@2.95.0':
-    resolution: {integrity: sha512-Lh+u1yhvrqWr01B2eGxS1YrQ7shkesZ+kq+1OnaRYb6twaHcXrTktjcYOtBdbnyDFnX7FOZO1SJBu6KR7EHSCg==}
+  '@osdk/generator-converters.ontologyir@2.96.0':
+    resolution: {integrity: sha512-eMEVDjZW6lALJu9jVJ2cJtRexFn7joa9NusPmrNyQK5Juc+bfweKOtPgKIw2kfKBPBwm7WR9iFMZfoQzcgP2xQ==}
 
-  '@osdk/generator-converters@2.95.0':
-    resolution: {integrity: sha512-RuLEwrdOOMJSsjM7l5vVqXDAtk2t83XdLQQMAddo0TAku7nmpSfOY5TuNF6Rlgi9U1iei+c8YNVW0PZHZhwRVg==}
+  '@osdk/generator-converters@2.96.0':
+    resolution: {integrity: sha512-/59eJ9PNOafaftBiEEb+O4mEnm+nDMAozU4qtVGJzviPvdjOmaSSsDGk8Af6y42e3GtQv5gSAqxrt5lYCCXQHA==}
 
-  '@osdk/generator@2.95.0':
-    resolution: {integrity: sha512-uB0/2Ub6ZcGk8Q8m7s/W3SpDckhL7iDtXNPMHL8NcBG9xFPxzSyqr9+k+6ju9Bteqgxt1Gr48mnHUwT5Yv8EQw==}
+  '@osdk/generator@2.96.0':
+    resolution: {integrity: sha512-zREDvuR8QpnmXGth9yWN74ecLTIXDE8N3XZisuQWNFmenrdYTdf8IeGnf06V1gySdhybcv7I7z9bCy+Wa+U37w==}
 
-  '@osdk/maker@0.94.0':
-    resolution: {integrity: sha512-Cb4EiTTCH1aFwIbGRX2q1umNbrMHsmCVgs8TKC5e9b67iwN3edKSungR0Y7gyrhF24UsRW/Y6gyh05yk5YA/ng==}
+  '@osdk/maker@0.95.0':
+    resolution: {integrity: sha512-OdqGIU6A/R7g6LoymCRmyVMjSa+Ck9eevLlAmRRdyEfM/6ZO5CDZ/TMQQRzzTuAP6bChgJlrw1YCMTEo4ztOeQ==}
     hasBin: true
 
   '@osdk/shared.client.impl@1.15.0':
@@ -152,77 +140,6 @@ packages:
 
   '@osdk/typescript-sdk-docs@0.2.0':
     resolution: {integrity: sha512-6x1s2d9ifTljWouSe/gDxVZEl6ihuULmd1UAWdyLoVIQ8T0TBrV3DygR0CRme4M0C/xsuRSfrO7GFrxPCJSdXw==}
-
-  '@tauri-apps/cli-darwin-arm64@3.0.0-alpha.6':
-    resolution: {integrity: sha512-d5Jf7+VCWGxrRLAm5QkSAbeX+7z2EfvKQ2GkmOZEGMvJubjNepXvXqDlBm3nJkXZDa46qybOMM6nxL8ajfJXyA==}
-    engines: {node: '>= 10'}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@tauri-apps/cli-darwin-x64@3.0.0-alpha.6':
-    resolution: {integrity: sha512-NU6mvCpWV4A7Yv2/wEjd7EnUrr6FlelBe/xH1GQVNHz2pNUzTFeFjcM5QSOuVpoj2EvtN5hmPItJx+gNzAe8aQ==}
-    engines: {node: '>= 10'}
-    cpu: [x64]
-    os: [darwin]
-
-  '@tauri-apps/cli-linux-arm-gnueabihf@3.0.0-alpha.6':
-    resolution: {integrity: sha512-rSuuUqHiOnCCREkqCeLZbMnkDUqqLJbYb34UKf7n71nFLKgI5ZjWPWYA+KXOP41+WBlPwi0Bx7nUKymTinNo4g==}
-    engines: {node: '>= 10'}
-    cpu: [arm]
-    os: [linux]
-
-  '@tauri-apps/cli-linux-arm64-gnu@3.0.0-alpha.6':
-    resolution: {integrity: sha512-y9FXspwNoKueYsjaOEnHq2Dd+TFqlpDWn1RvrHXttp29OSUymrXmdyR9QkMdchwCv6+mzgOct/ej9W2HCDZXBw==}
-    engines: {node: '>= 10'}
-    cpu: [arm64]
-    os: [linux]
-
-  '@tauri-apps/cli-linux-arm64-musl@3.0.0-alpha.6':
-    resolution: {integrity: sha512-xfV0fRcvEuKTPWQUcrSDgQ2cosUS5emrsYE8kosFt8ZqHfgkhnCzpM44T5M2pSqlm91PDH1SK4ugKYWNQZ2jDg==}
-    engines: {node: '>= 10'}
-    cpu: [arm64]
-    os: [linux]
-
-  '@tauri-apps/cli-linux-riscv64-gnu@3.0.0-alpha.6':
-    resolution: {integrity: sha512-OYvA7EWLMj0tIgxVcWEv/ahZSg+uqKgAtibUuUnW4sm3yzzZ4opUSps5MpINLsnZL5ZJNQkjOz8obiqLPcBUjg==}
-    engines: {node: '>= 10'}
-    cpu: [riscv64]
-    os: [linux]
-
-  '@tauri-apps/cli-linux-x64-gnu@3.0.0-alpha.6':
-    resolution: {integrity: sha512-zeHuTDNlRe0uBXb0C3rnlc6rTxcZ7g29XkQussAOIC/+LuYuD1Iqw5/5s8zhZTcbmCERFzcDGA7wy+uz7ZABMg==}
-    engines: {node: '>= 10'}
-    cpu: [x64]
-    os: [linux]
-
-  '@tauri-apps/cli-linux-x64-musl@3.0.0-alpha.6':
-    resolution: {integrity: sha512-saI2tODI/4ehdKSjnYCVHj5REcDBUeeregz5RlRfCBnostW82B4u0Pxe90t7IvirUZWfitPzHXpXfDmi9L1LAQ==}
-    engines: {node: '>= 10'}
-    cpu: [x64]
-    os: [linux]
-
-  '@tauri-apps/cli-win32-arm64-msvc@3.0.0-alpha.6':
-    resolution: {integrity: sha512-ePiHYdU53o8tWGzBKsq24ogkMQUzb0ydHp5CrHjLNUsJxpN4RvypEZMFOmSbd2IZPh6vtQE00/r1/8qPErAxOw==}
-    engines: {node: '>= 10'}
-    cpu: [arm64]
-    os: [win32]
-
-  '@tauri-apps/cli-win32-ia32-msvc@3.0.0-alpha.6':
-    resolution: {integrity: sha512-nZ6Jk+12xXTdZcpn5/KISnBxuvKKgoAls9NxvyPaGxYTUonGsUfptbmsa4xt39g4x/bOTEUfevjFMODBwJixog==}
-    engines: {node: '>= 10'}
-    cpu: [ia32]
-    os: [win32]
-
-  '@tauri-apps/cli-win32-x64-msvc@3.0.0-alpha.6':
-    resolution: {integrity: sha512-Yebtj3IPBPKSeXrxk61Nsz6bWuk+G6d4Mva87axE30PV/49WGmLcufyv3B+NSBgRFYALS2JCc5tGrY+KQ+OVxA==}
-    engines: {node: '>= 10'}
-    cpu: [x64]
-    os: [win32]
-
-  '@tauri-apps/cli@3.0.0-alpha.6':
-    resolution: {integrity: sha512-chKa21ISFUkCdIlREuld52ixTCezQl6bS/e+8mVosGSThOU7ASzPynwanNuDJnU4qaUHts0WekeGJkR5FnfZVw==}
-    engines: {node: '>= 10'}
-    hasBin: true
 
   '@tsconfig/node10@1.0.14':
     resolution: {integrity: sha512-UzoEnKAHteIy/qT3dM0eyyviwfJzEDnrLKALKCvu0ToklMLgiDW5waEu/0Pl+6w4nBxGIaUskiFg7NzvQpPs0g==}
@@ -250,8 +167,8 @@ packages:
     resolution: {integrity: sha512-HEHNfbars9v4pgpW6SO1KSPkfoS0xVOM/9UzkJltjlsHZmJasxg8aXkuZa7SMf8vKGIBhpUsPluQSqhJFCqebw==}
     engines: {node: '>=0.4.0'}
 
-  acorn@8.19.0:
-    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -341,9 +258,6 @@ packages:
   header-case@2.0.4:
     resolution: {integrity: sha512-H/vuk5TEEVZwrR0lp2zed9OCo1uAILMlx0JEMgC26rzyJJ3N1v6XkwHHXJQdR2doSjcGPM6OKPYoJgf0plJ11Q==}
 
-  import-meta-resolve@4.2.0:
-    resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
-
   is-fullwidth-code-point@3.0.0:
     resolution: {integrity: sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==}
     engines: {node: '>=8'}
@@ -367,10 +281,6 @@ packages:
     resolution: {integrity: sha512-71ippSywq5Yb7/tVYyGbkBggbU8H3u5Rz56fH60jGFgr8uHwxs+aSKeqmluIVzM0m0kB7xQjKS6qPfd0b2ZoqQ==}
     hasBin: true
 
-  nbb@1.5.211:
-    resolution: {integrity: sha512-VgOlYvseeVYuDCAk5ehzAFZlNBu12gygZcIF2gRBFbNvCH5mMJlghvj8ag5gDZVNZ3AnorxWGAENMmcdVhIISQ==}
-    hasBin: true
-
   no-case@3.0.4:
     resolution: {integrity: sha512-fgAN3jGAh+RoxUGZHTSOLJIqUc2wmoBwGR4tbpNAKmmovFoWq0OdRkb0VkldReO2a2iBT/OEulG9XSUc10r3zg==}
 
@@ -390,8 +300,8 @@ packages:
   path-case@3.0.4:
     resolution: {integrity: sha512-qO4qCFjXqVTrcbPt/hQfhTQ+VhFsqNKOPtytgNKkKxSoEp3XPUQ8ObFuePylOIok5gjn69ry8XiULxCwot3Wfg==}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -480,8 +390,8 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.3:
+    resolution: {integrity: sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -525,16 +435,6 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303':
-    dependencies:
-      '@osdk/api': 2.95.0
-      '@osdk/client': 2.95.0
-      '@tauri-apps/cli': 3.0.0-alpha.6
-    transitivePeerDependencies:
-      - '@osdk/shared.test'
-      - bufferutil
-      - utf-8-validate
-
   '@jridgewell/resolve-uri@3.1.3': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
@@ -544,27 +444,27 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@osdk/api@2.95.0':
+  '@osdk/api@2.96.0':
     dependencies:
       '@types/geojson': 7946.0.16
       fetch-retry: 6.0.0
       tiny-invariant: 1.3.3
       type-fest: 4.41.0
 
-  '@osdk/client.unstable@2.95.0':
+  '@osdk/client.unstable@2.96.0':
     dependencies:
       conjure-lite: 0.4.4
 
-  '@osdk/client@2.95.0':
+  '@osdk/client@2.96.0':
     dependencies:
-      '@osdk/api': 2.95.0
-      '@osdk/client.unstable': 2.95.0
+      '@osdk/api': 2.96.0
+      '@osdk/client.unstable': 2.96.0
       '@osdk/foundry.agents': 2.87.0
       '@osdk/foundry.core': 2.87.0
       '@osdk/foundry.functions': 2.87.0
       '@osdk/foundry.mediasets': 2.87.0
       '@osdk/foundry.ontologies': 2.87.0
-      '@osdk/generator-converters': 2.95.0
+      '@osdk/generator-converters': 2.96.0
       '@osdk/shared.client': 1.0.1
       '@osdk/shared.client.impl': 1.15.0
       '@osdk/shared.client2': 1.0.0
@@ -575,12 +475,12 @@ snapshots:
       big.js: 5.2.2
       conjure-lite: 0.7.3
       fast-deep-equal: 3.1.3
-      isomorphic-ws: 5.0.0(ws@8.23.1)
+      isomorphic-ws: 5.0.0(ws@8.23.3)
       p-defer: 4.0.1
       rxjs: 7.8.2
       tiny-invariant: 1.3.3
       type-fest: 4.41.0
-      ws: 8.23.1
+      ws: 8.23.3
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -659,35 +559,35 @@ snapshots:
       '@osdk/shared.client2': 1.0.0
       '@osdk/shared.net.platformapi': 1.9.0
 
-  '@osdk/generator-converters.ontologyir@2.95.0':
+  '@osdk/generator-converters.ontologyir@2.96.0':
     dependencies:
-      '@osdk/client.unstable': 2.95.0
+      '@osdk/client.unstable': 2.96.0
       '@osdk/foundry.ontologies': 2.87.0
       consola: 3.4.2
       tiny-invariant: 1.3.3
 
-  '@osdk/generator-converters@2.95.0':
+  '@osdk/generator-converters@2.96.0':
     dependencies:
-      '@osdk/api': 2.95.0
+      '@osdk/api': 2.96.0
       '@osdk/foundry.ontologies': 2.87.0
 
-  '@osdk/generator@2.95.0':
+  '@osdk/generator@2.96.0':
     dependencies:
-      '@osdk/api': 2.95.0
+      '@osdk/api': 2.96.0
       '@osdk/foundry.agents': 2.87.0
       '@osdk/foundry.ontologies': 2.87.0
-      '@osdk/generator-converters': 2.95.0
+      '@osdk/generator-converters': 2.96.0
       consola: 3.4.2
       fast-deep-equal: 3.1.3
       fetch-retry: 6.0.0
-      prettier: 3.10.2
+      prettier: 3.10.3
       tiny-invariant: 1.3.3
 
-  '@osdk/maker@0.94.0(@types/node@24.13.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
+  '@osdk/maker@0.95.0(@types/node@24.13.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
     dependencies:
       '@blueprintjs/icons': 6.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@osdk/api': 2.95.0
-      '@osdk/generator-converters.ontologyir': 2.95.0
+      '@osdk/api': 2.96.0
+      '@osdk/generator-converters.ontologyir': 2.96.0
       '@osdk/typescript-sdk-docs': 0.2.0
       consola: 3.4.2
       jiti: 2.7.0
@@ -739,53 +639,6 @@ snapshots:
       '@osdk/docs-spec-sdk': 0.1.0
       outdent: 0.8.0
 
-  '@tauri-apps/cli-darwin-arm64@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-darwin-x64@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-arm-gnueabihf@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-arm64-gnu@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-arm64-musl@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-riscv64-gnu@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-x64-gnu@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-linux-x64-musl@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-win32-arm64-msvc@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-win32-ia32-msvc@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli-win32-x64-msvc@3.0.0-alpha.6':
-    optional: true
-
-  '@tauri-apps/cli@3.0.0-alpha.6':
-    optionalDependencies:
-      '@tauri-apps/cli-darwin-arm64': 3.0.0-alpha.6
-      '@tauri-apps/cli-darwin-x64': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-arm-gnueabihf': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-arm64-gnu': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-arm64-musl': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-riscv64-gnu': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-x64-gnu': 3.0.0-alpha.6
-      '@tauri-apps/cli-linux-x64-musl': 3.0.0-alpha.6
-      '@tauri-apps/cli-win32-arm64-msvc': 3.0.0-alpha.6
-      '@tauri-apps/cli-win32-ia32-msvc': 3.0.0-alpha.6
-      '@tauri-apps/cli-win32-x64-msvc': 3.0.0-alpha.6
-
   '@tsconfig/node10@1.0.14': {}
 
   '@tsconfig/node12@1.0.11': {}
@@ -806,9 +659,9 @@ snapshots:
 
   acorn-walk@8.3.5:
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
 
-  acorn@8.19.0: {}
+  acorn@8.19.2: {}
 
   ansi-regex@5.0.1: {}
 
@@ -898,13 +751,11 @@ snapshots:
       capital-case: 1.0.4
       tslib: 2.6.3
 
-  import-meta-resolve@4.2.0: {}
-
   is-fullwidth-code-point@3.0.0: {}
 
-  isomorphic-ws@5.0.0(ws@8.23.1):
+  isomorphic-ws@5.0.0(ws@8.23.3):
     dependencies:
-      ws: 8.23.1
+      ws: 8.23.3
 
   jiti@2.7.0: {}
 
@@ -915,10 +766,6 @@ snapshots:
   make-error@1.3.6: {}
 
   mustache@4.2.0: {}
-
-  nbb@1.5.211:
-    dependencies:
-      import-meta-resolve: 4.2.0
 
   no-case@3.0.4:
     dependencies:
@@ -944,7 +791,7 @@ snapshots:
       dot-case: 3.0.4
       tslib: 2.6.3
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   react-dom@19.3.1(react@19.3.1):
     dependencies:
@@ -994,7 +841,7 @@ snapshots:
       '@tsconfig/node14': 1.0.3
       '@tsconfig/node16': 1.0.4
       '@types/node': 24.13.2
-      acorn: 8.19.0
+      acorn: 8.19.2
       acorn-walk: 8.3.5
       arg: 4.1.3
       create-require: 1.1.1
@@ -1030,7 +877,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  ws@8.23.1: {}
+  ws@8.23.3: {}
 
   y18n@5.0.8: {}
 

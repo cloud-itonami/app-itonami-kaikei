@@ -1,0 +1,98 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kaikei-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKaikei",
+  "ontologySha256": "f069f00fec985dbc97e88ebc8e3c854a2dabcfd77bc4b1388ee798355d6b6a44",
+  "ontologyMetadataSha256": "e4f9a4a1f38ea8f5c3711185595ec49cab510ce76920f86fe0f8892f317f2da2",
+  "sdkTreeSha256": "f8668573deb1d8c7a74750352f3fba676bf2b0d881ba2c7304fd42af5d2192bf",
+  "fileCount": 22,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "bf412968bb477d2c4cc4cddb5054a7890748c6c11ad920387b41afb18ad18a59"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0140e5902f76297f16b9382fc0fa2a28452a4f207a68f6c3136d3513902c3732"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "79eb106c9c46bfbe53b36b1d288cfc3dc50ea990c6311c9007e530cb521b1532"
+    },
+    {
+      "path": "sdk/ontology/actions/createKaikeiLedger.ts",
+      "sha256": "f9d36c4b76b0c2109fae676378770543be010c8e9499307b7b638fbe3da7285f"
+    },
+    {
+      "path": "sdk/ontology/actions/decideKaikeiApproval.ts",
+      "sha256": "2a7e936fb17152cb85b26b4fe7fc5b9e95f11d02bc99e16391fd003f761cf76b"
+    },
+    {
+      "path": "sdk/ontology/actions/markJournalEntryReversed.ts",
+      "sha256": "12f51d4e3fca281a605040363e6fa959777934287fc00f585579f68a6e638fa2"
+    },
+    {
+      "path": "sdk/ontology/actions/recordJournalEntry.ts",
+      "sha256": "bf96d0cd509cfc51a55b0205ad7e5baee02b9176c71223b29fef6a91f42a6623"
+    },
+    {
+      "path": "sdk/ontology/actions/requestKaikeiApproval.ts",
+      "sha256": "315980972a5f802dca0fbe1101b0850bbcbbe91251daaa71b1c10b6af895fa2b"
+    },
+    {
+      "path": "sdk/ontology/actions/updateTaxFilingDraft.ts",
+      "sha256": "5b29cee16e60a0d265cdf501e08ab6f60a4865c0c4660f4880ae891c26c77d0b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "3df1d7a3be6ae480c79466f7ba899ea784bb2222c600694d958294f2d918826c"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiAccount.ts",
+      "sha256": "a2e4f0a8525a8feb4b9fdcb9921359ba4fdbdfff08e1c57b3d66e652970d80bc"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiApprovalCard.ts",
+      "sha256": "8292ede30b68b4024f577b65662632135ffeb0a3189be53e6ca8765d529e20ba"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiInvoice.ts",
+      "sha256": "737c9d5e0b51ebfecbae6f537482f8c1760f3de7d88be5166f12548875877615"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiJournalEntry.ts",
+      "sha256": "54a68205e3f4713b7f2096df7b8ca5a05c97d0b006cc1f7b4834399e31703a38"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiLedger.ts",
+      "sha256": "aefac6a84f98398d391ea3eff16f65e1845f32ecd00178dbe501a9dca68481af"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiTaxFilingDraft.ts",
+      "sha256": "c7ab41c4b2f975e665641db854fdc465c1e74c1f8a45a282f7a2d6c5a84b7c65"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "46ee7532193930adfd1e480c054c71d66255ed4724ca465c3b30e86ada7767f8"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "b9f7796e1e7d932d9bdd1cc534a2b3b0c12738ef421ece3b64cf80f208250ee7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

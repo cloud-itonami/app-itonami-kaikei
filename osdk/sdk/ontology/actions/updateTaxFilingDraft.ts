@@ -7,85 +7,90 @@ import type {
   ApplyBatchActionOptions,
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
-import type { KaikeiTaxFilingDraft } from '../objects/KaikeiTaxFilingDraft.js';
 
 export namespace updateTaxFilingDraft {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    approvedByHumanId: {
-      displayName: 'ApprovedByHumanId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    autoSubmitProhibited: {
-      displayName: 'AutoSubmitProhibited';
+    createdAt: {
+      displayName: 'CreatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
+      type: 'timestamp';
+    };
+    egressPermitted: {
+      displayName: 'EgressPermitted';
+      multiplicity: false;
+      nullable: false;
       type: 'boolean';
     };
-    deductionsMinor: {
-      displayName: 'DeductionsMinor';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'string';
     };
-    estimatedTaxMinor: {
-      displayName: 'EstimatedTaxMinor';
+    filingId: {
+      displayName: 'FilingId';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'string';
     };
-    fiscalYear: {
-      displayName: 'FiscalYear';
+    filingPeriodEnd: {
+      displayName: 'FilingPeriodEnd';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'string';
     };
-    grossIncomeMinor: {
-      displayName: 'GrossIncomeMinor';
+    filingPeriodStart: {
+      displayName: 'FilingPeriodStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    governanceStatus: {
+      displayName: 'GovernanceStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    inputTax: {
+      displayName: 'InputTax';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'double';
     };
     ledgerId: {
       displayName: 'LedgerId';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    manualChecklistCompleted: {
-      displayName: 'ManualChecklistCompleted';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    objectToModifyParameter: {
-      displayName: 'Modify object';
-      multiplicity: false;
       nullable: false;
-      type: ActionMetadata.DataType.Object<KaikeiTaxFilingDraft>;
+      type: 'string';
     };
-    preparedById: {
-      displayName: 'PreparedById';
+    netTax: {
+      displayName: 'NetTax';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    preparedByKind: {
-      displayName: 'PreparedByKind';
+    outputTax: {
+      displayName: 'OutputTax';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'double';
     };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    taxType: {
-      displayName: 'TaxType';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -96,45 +101,55 @@ export namespace updateTaxFilingDraft {
       nullable: true;
       type: 'timestamp';
     };
+    validationDigest: {
+      displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Record human approval and manual submission checklist completion for a tax filing draft.
+   * Update the consumption tax breakdown and net tax amount on a tax filing draft before approval.
    */
   export interface Params {
-    readonly approvedByHumanId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly autoSubmitProhibited?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deductionsMinor?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly estimatedTaxMinor?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fiscalYear?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly filingId: ActionParam.PrimitiveType<'string'>;
 
-    readonly grossIncomeMinor?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly filingPeriodEnd: ActionParam.PrimitiveType<'string'>;
 
-    readonly ledgerId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly filingPeriodStart: ActionParam.PrimitiveType<'string'>;
 
-    readonly manualChecklistCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly objectToModifyParameter: ActionParam.ObjectType<KaikeiTaxFilingDraft>;
+    readonly inputTax?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly preparedById?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ledgerId: ActionParam.PrimitiveType<'string'>;
 
-    readonly preparedByKind?: ActionParam.PrimitiveType<'string'> | null;
+    readonly netTax?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taxType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly outputTax?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record human approval and manual submission checklist completion for a tax filing draft.
+     * Update the consumption tax breakdown and net tax amount on a tax filing draft before approval.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateTaxFilingDraft.Params,
@@ -149,36 +164,38 @@ export namespace updateTaxFilingDraft {
 }
 
 /**
- * Record human approval and manual submission checklist completion for a tax filing draft.
+ * Update the consumption tax breakdown and net tax amount on a tax filing draft before approval.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [approvedByHumanId]
- * @param {ActionParam.PrimitiveType<"boolean">} [autoSubmitProhibited]
- * @param {ActionParam.PrimitiveType<"integer">} [deductionsMinor]
- * @param {ActionParam.PrimitiveType<"integer">} [estimatedTaxMinor]
- * @param {ActionParam.PrimitiveType<"integer">} [fiscalYear]
- * @param {ActionParam.PrimitiveType<"integer">} [grossIncomeMinor]
- * @param {ActionParam.PrimitiveType<"string">} [ledgerId]
- * @param {ActionParam.PrimitiveType<"boolean">} [manualChecklistCompleted]
- * @param {ActionParam.ObjectType<KaikeiTaxFilingDraft>} objectToModifyParameter
- * @param {ActionParam.PrimitiveType<"string">} [preparedById]
- * @param {ActionParam.PrimitiveType<"string">} [preparedByKind]
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"string">} [taxType]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} filingId
+ * @param {ActionParam.PrimitiveType<"string">} filingPeriodEnd
+ * @param {ActionParam.PrimitiveType<"string">} filingPeriodStart
+ * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"double">} [inputTax]
+ * @param {ActionParam.PrimitiveType<"string">} ledgerId
+ * @param {ActionParam.PrimitiveType<"double">} [netTax]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [outputTax]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateTaxFilingDraft extends ActionDefinition<updateTaxFilingDraft.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateTaxFilingDraft';
-    description: 'Record human approval and manual submission checklist completion for a tax filing draft.';
+    description: 'Update the consumption tax breakdown and net tax amount on a tax filing draft before approval.';
     displayName: 'Update Tax Filing Draft';
     modifiedEntities: {
       KaikeiTaxFilingDraft: {
-        created: false;
-        modified: true;
+        created: true;
+        modified: false;
       };
     };
     parameters: updateTaxFilingDraft.ParamsDefinition;

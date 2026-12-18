@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KaikeiLedger } from './KaikeiLedger.js';
-import type { KaikeiInvoice } from './KaikeiInvoice.js';
+import type { KaikeiApprovalCard } from './KaikeiApprovalCard.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,42 @@ import type {
 
 export namespace KaikeiJournalEntry {
   export type PropertyKeys =
-    | 'amountMinor'
+    | 'approvalId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdById'
-    | 'createdByKind'
-    | 'creditAccountId'
-    | 'currency'
-    | 'debitAccountId'
     | 'description'
+    | 'egressPermitted'
     | 'entryDate'
     | 'entryId'
-    | 'evidenceIdsJson'
+    | 'executionMode'
     | 'fiscalYear'
+    | 'governanceStatus'
     | 'ledgerId'
-    | 'reversalOfEntryId'
-    | 'reversedByEntryId'
-    | 'status'
-    | 'taxRateBps'
-    | 'updatedAt';
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'totalCredit'
+    | 'totalDebit'
+    | 'updatedAt'
+    | 'validationDigest';
 
   export interface Links {
+    readonly journalEntry: $SingleLinkAccessor<KaikeiApprovalCard>;
     readonly ledger: $SingleLinkAccessor<KaikeiLedger>;
-    readonly linkedInvoices: KaikeiInvoice.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmountMinor'
+     *   display name: 'ApprovalId'
      */
-    readonly amountMinor: $PropType['integer'] | undefined;
+    readonly approvalId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,39 +63,15 @@ export namespace KaikeiJournalEntry {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedById'
-     */
-    readonly createdById: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedByKind'
-     */
-    readonly createdByKind: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreditAccountId'
-     */
-    readonly creditAccountId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Currency'
-     */
-    readonly currency: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DebitAccountId'
-     */
-    readonly debitAccountId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'Description'
      */
     readonly description: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +87,9 @@ export namespace KaikeiJournalEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceIdsJson'
+     *   display name: 'ExecutionMode'
      */
-    readonly evidenceIdsJson: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,39 +99,51 @@ export namespace KaikeiJournalEntry {
     /**
      *   property status: active
      *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LedgerId'
      */
     readonly ledgerId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReversalOfEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reversalOfEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReversedByEntryId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reversedByEntryId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'TotalCredit'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly totalCredit: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaxRateBps'
+     *   display name: 'TotalDebit'
      */
-    readonly taxRateBps: $PropType['integer'] | undefined;
+    readonly totalDebit: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -181,7 +174,7 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
     strictProps: KaikeiJournalEntry.StrictProps;
     requiredProps: 'entryId';
     apiName: 'KaikeiJournalEntry';
-    description: undefined;
+    description: 'Double-entry journal record with date, description, debit/credit lines, and reversal status.';
     displayName: 'Kaikei Journal Entry';
     icon: {
       type: 'blueprint';
@@ -189,11 +182,15 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {};
-    inverseInterfaceMap: {};
+    interfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
+    inverseInterfaceMap: {
+      'gov.DomainGovernedArtifact': {};
+    };
     links: {
+      journalEntry: $ObjectMetadata.Link<KaikeiApprovalCard, false>;
       ledger: $ObjectMetadata.Link<KaikeiLedger, false>;
-      linkedInvoices: $ObjectMetadata.Link<KaikeiInvoice, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entryId';
@@ -202,9 +199,15 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AmountMinor'
+       *   display name: 'ApprovalId'
        */
-      amountMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      approvalId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,39 +217,15 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedById'
-       */
-      createdById: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedByKind'
-       */
-      createdByKind: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreditAccountId'
-       */
-      creditAccountId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Currency'
-       */
-      currency: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DebitAccountId'
-       */
-      debitAccountId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'Description'
        */
       description: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,9 +241,9 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceIdsJson'
+       *   display name: 'ExecutionMode'
        */
-      evidenceIdsJson: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -274,43 +253,55 @@ export interface KaikeiJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LedgerId'
        */
       ledgerId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReversalOfEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      reversalOfEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReversedByEntryId'
+       *   display name: 'RepositoryAnchorId'
        */
-      reversedByEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'TotalCredit'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      totalCredit: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaxRateBps'
+       *   display name: 'TotalDebit'
        */
-      taxRateBps: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalDebit: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KaikeiJournalEntry';
     status: 'ACTIVE';
-    titleProperty: 'description';
+    titleProperty: 'entryId';
     type: 'object';
     visibility: undefined;
   };
