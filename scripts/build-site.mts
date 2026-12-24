@@ -328,19 +328,19 @@ function emitBrowserTsModule(
   writeFileSync(dest, stripped, "utf8");
 }
 
-const ontologyJsonRaw = readFileSync(join(root, "osdk", "ontology.json"), "utf8");
+const ontologyJsonRaw = readFileSync(join(root, "semantic", "model", "ontology.json"), "utf8");
 mkdirSync(join(outDir, "semantic"), { recursive: true });
 writeFileSync(
   join(outDir, "semantic", "ontology-ir.js"),
-  `// Derived from osdk/ontology.json (compiled from osdk/ontology.mts).\nexport default ${ontologyJsonRaw};\n`,
+  `// Derived from semantic/model/ontology.json.\nexport default ${ontologyJsonRaw};\n`,
   "utf8",
 );
-emitBrowserTsModule("osdk/kaikei-rules.mts", "semantic/kaikei-rules.js");
-emitBrowserTsModule("osdk/domain-contracts.mts", "semantic/domain-contracts.js");
+emitBrowserTsModule("semantic/model/kaikei-rules.mts", "semantic/kaikei-rules.js");
+emitBrowserTsModule("semantic/model/domain-contracts.mts", "semantic/domain-contracts.js");
 emitBrowserTsModule("semantic/session.mts", "semantic/session.js", [
-  [/from\s+["']\.\.\/osdk\/ontology\.json["']\s+with\s*\{\s*type:\s*["']json["']\s*\}/g, 'from "./ontology-ir.js"'],
-  [/from\s+["']\.\.\/osdk\/domain-contracts\.mts["']/g, 'from "./domain-contracts.js"'],
-  [/from\s+["']\.\.\/osdk\/kaikei-rules\.mts["']/g, 'from "./kaikei-rules.js"'],
+  [/from\s+["']\.\/model\/ontology\.json["']\s+with\s*\{\s*type:\s*["']json["']\s*\}/g, 'from "./ontology-ir.js"'],
+  [/from\s+["']\.\/model\/domain-contracts\.mts["']/g, 'from "./domain-contracts.js"'],
+  [/from\s+["']\.\/model\/kaikei-rules\.mts["']/g, 'from "./kaikei-rules.js"'],
 ]);
 emitBrowserTsModule("semantic/view.mts", "semantic/view.js", [
   [/from\s+["']\.\/session\.mts["']/g, 'from "./session.js"'],

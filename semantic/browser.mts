@@ -126,6 +126,10 @@ export function mountKaikeiSemantic(container: HTMLElement, initialScreen: Kaike
       const outcome = session.resolveConfirmation(card.id, decision, actor, { reauthVerified });
       announce(outcome, card.label);
       renderAll();
+      // renderAll replaced the button that opened the card, so look it up again.
+      const trigger = container.querySelector<HTMLButtonElement>(`[data-submit="${card.op}"]:not([disabled])`)
+        ?? container.querySelector<HTMLButtonElement>(`[data-screen-tab="${activeScreen}"]`);
+      trigger?.focus();
     };
 
     dialog.addEventListener(

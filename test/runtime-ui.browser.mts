@@ -382,3 +382,122 @@ test("mounts ontology-derived semantic projection panel, executes actions, and e
   assert.deepEqual(pageErrors, []);
   assert.equal(outsideRequests.length, 0, `Unexpected outside requests: ${outsideRequests.join(", ")}`);
 });
+
+// The shared contract for cards that confirm something irreversible (AWAI-4152,
+// gamen-sekkei docs/design-principles.md 3.1): focus starts on the safe button,
+// Escape cancels, focus returns to the button that opened the card, and a failed
+// save keeps the data and the card.
+const focused = (page: Page) => page.evaluate(() => {
+  const el = document.activeElement as HTMLElement | null;
+  return el === document.body ? "BODY"
+    : el?.dataset.confirmCancel ? `cancel:${el.dataset.confirmCancel}`
+      : el?.dataset.confirmTrigger ? `trigger:${el.dataset.confirmTrigger}`
+        : el?.dataset.focusHome ? `home:${el.dataset.focusHome}`
+          : el?.dataset.decision ?? el?.dataset.submit ?? el?.textContent?.trim() ?? "";
+});
+async function waitFocus(page: Page, expected: string) {
+  for (let i = 0; i < 40 && (await focused(page)) !== expected; i++) await page.waitForTimeout(50);
+  assert.equal(await focused(page), expected);
+}
+/** From now on every write of the ledger fails; reading still works. */
+const failWrites = (page: Page) => page.evaluate(() => {
+  IDBObjectStore.prototype.put = () => { throw new Error("synthetic write failure"); };
+});
+async function openSampleInvoice(page: Page) {
+  await page.locator(".kk-toolbar").getByRole("button", { name: "サンプルを読み込む" }).click();
+  await page.locator(".kk-tabs").getByRole("button", { name: "請求書" }).click();
+  await page.locator('[data-focus-home="invoice"]').waitFor({ state: "visible" });
+  await page.getByRole("button", { name: /^INV-|^請求書 / }).first().click();
+  await page.locator('[data-confirm-trigger="invoice"]').waitFor({ state: "visible" });
+}
+
+test("the clear card starts on cancel, and cancel and Escape return to its button", async (t) => {
+  const { page, pageErrors } = await openApp(t);
+  await page.locator(".kk-toolbar").getByRole("button", { name: "サンプルを読み込む" }).click();
+  const trigger = page.locator('[data-confirm-trigger="clear"]');
+  await page.locator("#kk-tb-heading").waitFor({ state: "visible" });
+  for (const close of ["Escape", "Enter"]) {
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await waitFocus(page, "cancel:clear");
+    await page.keyboard.press(close);
+    await waitFocus(page, "trigger:clear");
+    assert.equal(await page.locator('[data-confirm="clear"]').count(), 0);
+  }
+  assert.ok((await page.locator("section[aria-labelledby='kk-tb-heading'] tbody tr").count()) >= 10);
+
+  await trigger.click();
+  await page.locator('[data-confirm="clear"]').getByRole("button", { name: "本当にすべて消去する" }).click();
+  await page.locator(".kk-empty h2").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.activeElement !== document.body);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("a clear that cannot be saved keeps the ledger and the card", async (t) => {
+  const { page } = await openApp(t);
+  await page.locator(".kk-toolbar").getByRole("button", { name: "サンプルを読み込む" }).click();
+  const rows = page.locator("section[aria-labelledby='kk-tb-heading'] tbody tr");
+  await rows.first().waitFor({ state: "visible" });
+  const before = await rows.count();
+  await failWrites(page);
+  await page.locator('[data-confirm-trigger="clear"]').click();
+  await page.locator('[data-confirm="clear"]').getByRole("button", { name: "本当にすべて消去する" }).click();
+  await page.getByRole("alert").filter({ hasText: "保存できませんでした" }).waitFor({ state: "visible" });
+  await waitFocus(page, "cancel:clear");
+  assert.equal(await rows.count(), before);
+  await page.keyboard.press("Escape");
+  await waitFocus(page, "trigger:clear");
+  await page.reload();
+  await rows.first().waitFor({ state: "visible", timeout: 20_000 });
+  assert.equal(await rows.count(), before);
+});
+
+test("an invoice is gone only after the save; a failed save keeps it and the card", async (t) => {
+  const { page, pageErrors } = await openApp(t);
+  await openSampleInvoice(page);
+  const trigger = page.locator('[data-confirm-trigger="invoice"]');
+  const card = page.locator('[data-confirm="invoice"]');
+  await trigger.click();
+  await waitFocus(page, "cancel:invoice");
+  await page.keyboard.press("Escape");
+  await waitFocus(page, "trigger:invoice");
+
+  await page.evaluate(() => {
+    const real = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function () {
+      IDBObjectStore.prototype.put = real;
+      throw new Error("synthetic write failure");
+    };
+  });
+  await trigger.click();
+  await card.getByRole("button", { name: "本当に消す" }).click();
+  await page.getByRole("alert").filter({ hasText: "保存できませんでした" }).waitFor({ state: "visible" });
+  await waitFocus(page, "cancel:invoice");
+  assert.equal(await card.count(), 1);
+
+  // The next try can be saved.
+  await card.getByRole("button", { name: "本当に消す" }).click();
+  await trigger.waitFor({ state: "detached" });
+  await waitFocus(page, "home:invoice");
+  assert.equal(await page.getByRole("alert").filter({ hasText: "保存できませんでした" }).count(), 0);
+  assert.deepEqual(pageErrors, []);
+});
+
+test("the semantic approval dialog returns focus to the button that opened it", async (t) => {
+  const { page, pageErrors } = await openApp(t);
+  const panel = page.locator("#kaikei-semantic-panel");
+  const ledger = panel.locator('fieldset[data-action="kaikei.ledger.create"]');
+  await ledger.locator('[data-param="ledgerId"]').fill("ledger-focus");
+  await ledger.locator('[data-param="fiscalYear"]').fill("2025");
+  await ledger.locator('[data-param="entityName"]').fill("合成株式会社");
+  await ledger.locator('[data-submit="kaikei.ledger.create"]').click();
+  await panel.locator('[data-object-list="KaikeiLedger"]').waitFor({ state: "visible" });
+  await panel.locator('[data-submit="kaikei.ledger.reset"]').click();
+  await waitFocus(page, "cancel");
+  await page.keyboard.press("Escape");
+  // The browser restores focus before the app replaces the panel, so wait for that first.
+  await panel.locator("dialog").waitFor({ state: "detached" });
+  await waitFocus(page, "kaikei.ledger.reset");
+  assert.match(await panel.locator('[data-object-list="KaikeiLedger"]').innerText(), /合成株式会社/);
+  assert.deepEqual(pageErrors, []);
+});
