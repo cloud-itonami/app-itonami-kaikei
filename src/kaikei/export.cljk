@@ -79,7 +79,9 @@
   ([db format-id {:keys [encoding] :as opts}]
    (let [fmt (ingest/format-by-id format-id)
          encoding (or encoding (:encoding fmt) "utf-8")
-         {:keys [text notes error]} (write-text db format-id opts)]
+         refused (when (and (core/exponent (:currency db)) (not (core/money? (:currency db))) (not= format-id "kaikei-json"))
+                   (str (:currency db) " はお金ではないので、" (:label fmt format-id) " には書き出しません（kaikei 帳簿 JSON で書き出してください）"))
+         {:keys [text notes error]} (if refused {:error refused} (write-text db format-id opts))]
      (cond
        error {:error error}
        (and (:encodings fmt) (not (some #{encoding} (:encodings fmt))))

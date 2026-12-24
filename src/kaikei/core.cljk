@@ -423,7 +423,16 @@
    "SAR" 2 "TRY" 2 "FJD" 2 "PGK" 2 "WST" 2 "TOP" 2
    "BHD" 3 "KWD" 3 "OMR" 3 "JOD" 3 "TND" 3 "IQD" 3 "LYD" 3})
 
-(defn exponent [currency] (get currency-exponent currency))
+;; お金ではない単位の帳簿（AWAI-505）。EN は当事者間の信用で、通貨との交換も
+;; 固定の比率もない。だから通貨の表に混ぜず、他社の会計ソフトの形式には書き出さない。
+(def unit-exponent
+  "通貨でない単位の小数桁。engi の台帳は整数で数えるので EN は 0。"
+  {"EN" 0})
+
+(defn money? [currency] (contains? currency-exponent currency))
+
+(defn exponent [currency]
+  (if (money? currency) (get currency-exponent currency) (get unit-exponent currency)))
 
 (defn- pow10 [e] (reduce * 1 (repeat e 10)))
 

@@ -1,0 +1,42 @@
+(ns kaikei.unit-ledger-test
+  "お金ではない単位（EN）の帳簿: 桁を持ち、通貨と混ざらず、他社の形式に出ない（AWAI-505）。"
+  (:require [cljs.test :refer [deftest is testing]]
+            [kaikei.compat.native :as native]
+            [kaikei.core :as core]
+            [kaikei.export :as export]
+            [kaikei.ingest :as ingest]))
+
+(defn- ledger-json [currency]
+  (str "{\"format\":\"kaikei.ledger.v1\",\"currency\":\"" currency "\","
+       "\"accounts\":[{\"name\":\"EN 残高\",\"class\":\"current-asset\"},{\"name\":\"推論の提供\",\"class\":\"revenue\"}],"
+       "\"entries\":[{\"id\":\"e1\",\"date\":\"2026-12-24\",\"memo\":\"receipt r1\",\"lines\":["
+       "{\"account\":\"EN 残高\",\"debit\":7,\"credit\":0},{\"account\":\"推論の提供\",\"debit\":0,\"credit\":7}]}]}"))
+
+(defn- read-ledger [currency] (ingest/ingest-text (ledger-json currency) {}))
+(defn- db-of [currency] (:db (core/merge-import (assoc core/empty-db :currency currency) (read-ledger currency))))
+
+(deftest en-is-counted-in-whole-units
+  (is (= 0 (core/exponent "EN")))
+  (is (false? (core/money? "EN")))
+  (is (= 0 (core/exponent "JPY")))
+  (let [r (read-ledger "EN")]
+    (is (= [] (:warnings r)))
+    (is (= [7 0] ((juxt :debit :credit) (first (:lines (first (:entries r))))))))
+  (testing "知らない単位は今までどおり取り込まない"
+    (is (= [] (:entries (read-ledger "KUMO"))))
+    (is (nil? (core/exponent "KUMO")))))
+
+(deftest en-never-meets-money
+  (let [db (db-of "EN")]
+    (is (= 1 (count (:entries db))))
+    (is (string? (:error (core/merge-import db (read-ledger "JPY")))))
+    (is (string? (:error (core/merge-import (db-of "JPY") (read-ledger "EN")))))))
+
+(deftest en-leaves-only-as-kaikei-json
+  (let [db (db-of "EN")]
+    (doseq [{:keys [id]} ingest/export-formats :when (not= id "kaikei-json")]
+      (is (re-find #"EN はお金ではない" (str (:error (export/export db id)))) id))
+    (is (nil? (:error (export/export db "kaikei-json"))))
+    (is (= (:entries (native/read-data (js->clj (js/JSON.parse (:text (export/export db "kaikei-json"))))))
+           (:entries db))
+        "書き出して読み直しても同じ仕訳")))
