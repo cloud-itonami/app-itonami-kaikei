@@ -10,6 +10,7 @@
             [kaikei.core-test]
             [kaikei.encoding-test]
             [kaikei.ingest-test]
+            [kaikei.unit-ledger-test]
             [kaikei.roundtrip-test]
             [kaikei.report-test]
             [kaikei.view-test]
@@ -27,6 +28,7 @@
                                       'kaikei.core-test
                                       'kaikei.encoding-test
                                       'kaikei.ingest-test
+                                      'kaikei.unit-ledger-test
                                       'kaikei.roundtrip-test
                                       'kaikei.report-test
                                       'kaikei.view-test
