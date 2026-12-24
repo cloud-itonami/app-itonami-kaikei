@@ -29,13 +29,25 @@
 
 (defn- btn
   ([h ev label] (btn h ev label {}))
-  ([h ev label {:keys [type size disabled class aria-pressed]}]
+  ([h ev label {:keys [type size disabled class aria-pressed attrs]}]
    [:button (with-handler (cond-> {:type "button" :class (str "dads-button" (when class (str " " class)))
                                    :data-type (or type "outline") :data-size (or size "sm")}
                             disabled (assoc :disabled true)
-                            (some? aria-pressed) (assoc :aria-pressed (str aria-pressed)))
+                            (some? aria-pressed) (assoc :aria-pressed (str aria-pressed))
+                            attrs (merge attrs))
               :on-click (h :click ev))
     label]))
+
+;; 取り消せない操作の確認カード（gamen-sekkei docs/design-principles.md §3.1）。
+;; 最初のフォーカスは「やめる」、Escape は取消、閉じたら key の起点ボタンへ戻す。
+;; フォーカスを動かすのは site/app.cljk の ::focus。ここは印だけを付ける。
+(defn- confirm-card [h {:keys [key label note confirm-ev confirm-label cancel-ev pending?]}]
+  [:span {:class "kk-confirm" :role "group" :aria-label label :data-confirm key}
+   (when note [:span note])
+   (btn h confirm-ev confirm-label {:type "solid-fill" :class "kk-danger" :disabled pending?})
+   (btn h cancel-ev "やめる" {:disabled pending? :attrs {:data-confirm-cancel key}})])
+(defn- confirm-trigger [h key ev label opts]
+  (btn h ev label (assoc opts :attrs {:data-confirm-trigger key})))
 
 (defn- text-input [h ev value opts]
   [:span {:class "dads-input-text"}
@@ -192,7 +204,8 @@
   (let [empty? (empty-book? data)]
     [:div {:class "kk-toolbar" :role "toolbar" :aria-label "操作"}
      [:div {:class "kk-toolbar-group"}
-      (btn h [:toggle-import] (if (:import-open? ui) "取り込みを閉じる" "取り込む") {:type "solid-fill"})
+      (btn h [:toggle-import] (if (:import-open? ui) "取り込みを閉じる" "取り込む")
+           {:type "solid-fill" :attrs {:data-focus-home "clear"}})
       (btn h [:load-sample] "サンプルを読み込む")]
      [:div {:class "kk-toolbar-group"}
       [:label {:class "kk-inline-label" :for "kk-export-format"} "書き出す形式"]
@@ -206,13 +219,13 @@
       (btn h [:export] "書き出す" {:disabled empty?})]
      [:div {:class "kk-toolbar-group"}
       (if (:confirm-clear? ui)
-        [:span {:class "kk-confirm"}
-         (when (:taxreturn data)
-           [:span "確定申告の履歴と、この端末にある参照先の証憑原本を残します。ほかの帳簿ファイルを消去します。"])
-         (btn h [:clear-all] (if (:taxreturn data) "会計帳簿を消去する" "本当にすべて消去する")
-              {:type "solid-fill" :class "kk-danger"})
-         (btn h [:cancel-clear] "やめる")]
-        (btn h [:ask-clear] "すべて消去" {:type "text" :disabled empty?}))]]))
+        (confirm-card h {:key "clear" :label "すべて消去の確認"
+                         :note (when (:taxreturn data)
+                                 "確定申告の履歴と、この端末にある参照先の証憑原本を残します。ほかの帳簿ファイルを消去します。")
+                         :confirm-ev [:clear-all]
+                         :confirm-label (if (:taxreturn data) "会計帳簿を消去する" "本当にすべて消去する")
+                         :cancel-ev [:cancel-clear]})
+        (confirm-trigger h "clear" [:ask-clear] "すべて消去" {:type "text" :disabled empty?}))]]))
 
 (defn export-result [{:keys [error notes filename]} h]
   [:div {:class (str "kk-result" (when error " kk-result--error")) :role "status"}
@@ -773,10 +786,10 @@
        (btn h [:edit-invoice (:id inv)] "編集")
        (btn h [:print-invoice] "印刷")
        (if (= (:id inv) (:confirm-delete-invoice ui))
-         [:span {:class "kk-confirm"}
-          (btn h [:delete-invoice (:id inv)] "本当に消す" {:type "solid-fill" :class "kk-danger"})
-          (btn h [:cancel-delete-invoice] "やめる")]
-         (btn h [:ask-delete-invoice (:id inv)] "削除" {:type "text"}))
+         (confirm-card h {:key "invoice" :label "請求書の削除の確認" :pending? (:delete-pending? ui)
+                          :confirm-ev [:delete-invoice (:id inv)] :confirm-label "本当に消す"
+                          :cancel-ev [:cancel-delete-invoice]})
+         (confirm-trigger h "invoice" [:ask-delete-invoice (:id inv)] "削除" {:type "text"}))
        (btn h [:close-invoice] "閉じる" {:type "text"})]]
      [:div {:class "kk-no-print"}
       (when (and blocker (not posted) (not= blocker :status))
@@ -923,7 +936,8 @@
        (field "kk-invoice-filter" "表示"
               (select-el h [:set-invoice-filter] (:invoice-filter ui "all") invoice-filters {:id "kk-invoice-filter"}))
        [:div {:class "kk-actions"}
-        (btn h [:new-invoice kind] (if (= kind :sales) "新しい請求書" "受け取った請求書を入れる") {:type "solid-fill"})
+        (btn h [:new-invoice kind] (if (= kind :sales) "新しい請求書" "受け取った請求書を入れる")
+             {:type "solid-fill" :attrs {:data-focus-home "invoice"}})
         (btn h [:post-all-invoices] (str "未計上をすべて計上する（" unposted " 件）") {:disabled (zero? unposted)})
         (btn h [:toggle-invoice-settings] "設定")]]
       (when-let [{:keys [posted skipped]} (:invoice-result ui)]
@@ -1256,10 +1270,11 @@
                   [:td {:class "kk-num"} (count (filter #(= (:id f) (:file-id %)) (:statement-lines data)))]
                   [:td (btn h [:download-original (:id f)] "書き出す" {:type "text"})
                    (if (= (:id f) (:confirm-delete-file ui))
-                     [:span {:class "kk-confirm"}
-                      (btn h [:delete-original (:id f)] "本当に消す" {:type "solid-fill" :class "kk-danger"})
-                      (btn h [:set-ui :confirm-delete-file nil] "やめる")]
-                     (btn h [:set-ui :confirm-delete-file (:id f)] "消す" {:type "text"}))]]))]])]))
+                     (confirm-card h {:key (str "file:" (:id f)) :label (str (:name f) " を消す確認")
+                                      :pending? (:delete-pending? ui)
+                                      :confirm-ev [:delete-original (:id f)] :confirm-label "本当に消す"
+                                      :cancel-ev [:cancel-delete-file]})
+                     (confirm-trigger h (str "file:" (:id f)) [:ask-delete-file (:id f)] "消す" {:type "text"}))]]))]])]))
 
 (defn statements-view [{:keys [data ui] :as state} h]
   (let [{:keys [account summaries rows count page pages] :as sd} (or (:statements state) (derive-statements data ui))

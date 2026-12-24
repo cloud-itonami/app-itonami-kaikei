@@ -1,4 +1,4 @@
-import ontologyIr from "../osdk/ontology.json" with { type: "json" };
+import ontologyIr from "./model/ontology.json" with { type: "json" };
 import {
   KAIKEI_FORBIDDEN_OPS,
   KAIKEI_ONTOLOGY_API_NAME,
@@ -14,8 +14,7 @@ import {
   type OperationContract,
   type ParameterContract,
   type ScreenStatus,
-} from "../osdk/domain-contracts.mts";
-import type { KaikeiScreenState } from "../osdk/domain-engine.mts";
+} from "./model/domain-contracts.mts";
 import {
   consumptionRateBps,
   isRegistrationNumber,
@@ -24,7 +23,7 @@ import {
   yyyymmdd,
   type AccountClass,
   type NormalSide,
-} from "../osdk/kaikei-rules.mts";
+} from "./model/kaikei-rules.mts";
 
 export {
   KAIKEI_FORBIDDEN_OPS,
@@ -36,17 +35,31 @@ export {
   type KaikeiActor,
   type KaikeiOperationName,
   type KaikeiScreenId,
-  type KaikeiScreenState,
   type OperationContract,
   type ParameterContract,
   type ScreenStatus,
 };
 
+export interface KaikeiScreenState {
+  "screen/id": KaikeiScreenId;
+  "screen/status": ScreenStatus;
+  ops: string[];
+  disabledOps: Array<{ op: string; disabledReason: string }>;
+  pendingApprovals: Array<{
+    approvalId: string;
+    op: string;
+    confirmMode: string;
+    honestDisclosure: string;
+  }>;
+  data: Record<string, unknown>;
+  ontologyApiName: string;
+}
+
 export const defaultScreen: KaikeiScreenId = "kaikei.ledger";
 
 /**
  * All Kaikei ontology operation contracts derived programmatically from
- * osdk/ontology.json (compiled from osdk/ontology.mts) + osdk/domain-contracts.mts.
+ * model/ontology.json + model/domain-contracts.mts.
  */
 export const operations: Record<string, OperationContract> = deriveOntologyOperations(
   ontologyIr as unknown as CompiledOntologyIr,
