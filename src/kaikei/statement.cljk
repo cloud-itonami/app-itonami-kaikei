@@ -222,7 +222,7 @@
 (defn allocated
   "帳簿にある消込の仕訳が、請求書 id に割り当てた額の和。"
   [db invoice-id]
-  (reduce + 0 (for [e (:entries db)
+  (reduce + 0 (for [e (core/live-entries db)
                     :when (statement-entry? e)
                     a (get-in e [:origin :allocations])
                     :when (= invoice-id (:invoice-id a))]
@@ -254,20 +254,20 @@
 (defn posted-entry
   "行から起こした仕訳（無ければ nil）。振替は 2 行で 1 つの仕訳。"
   [db line-id]
-  (first (filter (fn [e] (and (statement-entry? e) (some #{line-id} (line-ids-of e)))) (:entries db))))
+  (first (filter (fn [e] (and (statement-entry? e) (some #{line-id} (line-ids-of e)))) (core/live-entries db))))
 
 (defn matched-entry
   "照合した帳簿の仕訳（帳簿に無くなっていれば nil）。"
   [db line]
   (when-let [id (get-in line [:match :entry-id])]
-    (first (filter #(= id (:id %)) (:entries db)))))
+    (first (filter #(= id (:id %)) (core/live-entries db)))))
 
 (defn status-fn
   "行 → :posted :matched :excluded :open の関数。帳簿を 1 度だけなめる（行ごとに
   仕訳をなめ直さない）。"
   [db]
-  (let [posted (set (for [e (:entries db) :when (statement-entry? e) id (line-ids-of e)] id))
-        entry-ids (set (map :id (:entries db)))]
+  (let [posted (set (for [e (core/live-entries db) :when (statement-entry? e) id (line-ids-of e)] id))
+        entry-ids (set (map :id (core/live-entries db)))]
     (fn [line]
       (cond
         (posted (:id line)) :posted
@@ -360,7 +360,7 @@
         amount (:amount line 0)
         d (date-of (:date line))
         taken (matched-entry-ids db)
-        found (vec (for [e (:entries db)
+        found (vec (for [e (core/live-entries db)
                          :when (and (not (statement-entry? e)) (not (taken (:id e))))
                          :let [ed (date-of (:date e))]
                          :when (and ed d (<= (abs* (core/days-between ed d)) entry-window))
@@ -468,7 +468,7 @@
                                          :last (if (and prev (pos? (compare (str (:last prev)) (str date))))
                                                  (:last prev) date)}))))))
             {}
-            (when (seq ledgers) (keep #(learn-entry db ledgers %) (:entries db))))))
+            (when (seq ledgers) (keep #(learn-entry db ledgers %) (core/live-entries db))))))
 
 (defn- learned-suggestion [db learned line]
   (let [{:keys [min-hits min-share]} (settings db)
@@ -770,7 +770,7 @@
       (#{:posted :matched} status) {:db db :skipped :already-posted}
       (= :exclude (:type choice)) {:db (update-line db line-id assoc :excluded? true)}
       (= :entry (:type choice))
-      (if (some #(= (:entry-id choice) (:id %)) (:entries db))
+      (if (some #(= (:entry-id choice) (:id %)) (core/live-entries db))
         {:db (update-line db line-id #(-> % (assoc :match {:entry-id (:entry-id choice)}) (dissoc :excluded?)))}
         {:db db :skipped :entry-not-found})
       (and (= :invoice (:type choice))
@@ -808,14 +808,13 @@
               (seq pending) (assoc :invoices-posted pending))))))))
 
 (defn unpost-line
-  "行から起こした仕訳を消し、照合と「計上しない」も外す。"
-  [db line-id]
-  (-> db
-      (update :entries (fn [es] (filterv (fn [e] (not (and (statement-entry? e)
-                                                           (or (= line-id (get-in e [:origin :line-id]))
-                                                               (some #{line-id} (get-in e [:origin :line-ids]))))))
-                                         es)))
-      (update-line line-id #(dissoc % :match :excluded?))))
+  "行から起こした仕訳を取り消し（反対仕訳を足し、元の仕訳は残す）、照合と
+  「計上しない」も外す。on は取り消す日。"
+  ([db line-id] (unpost-line db line-id nil))
+  ([db line-id on]
+   (-> db
+       (core/void-entries #(and (statement-entry? %) (some #{line-id} (line-ids-of %))) on)
+       (update-line line-id #(dissoc % :match :excluded?)))))
 
 (defn post-preselected
   "選んだ行のうち、最初から選んだ候補（有力が 1 件）のある行だけを計上する。
@@ -938,7 +937,7 @@
 (defn unconfirmed-entries
   "明細から起こした課税仕入で、適格請求書が「未確認」の行を持つ仕訳。"
   [db]
-  (filterv (fn [e] (some #(= "未確認" (get-in % [:invoice :code])) (:lines e))) (:entries db)))
+  (filterv (fn [e] (some #(= "未確認" (get-in % [:invoice :code])) (:lines e))) (core/live-entries db)))
 
 (defn counts
   "検査の欄の数: 未処理の行、残高の合わない口座、適格請求書の確認が要る仕訳。"

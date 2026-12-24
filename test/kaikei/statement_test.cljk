@@ -105,9 +105,42 @@
     (testing "計上の後は候補を出さず、同じ行をもう 1 度計上しない"
       (is (= :already-posted (:skipped (st/post-line db "l1" {:type :account :account "雑収入"})))))
     (testing "計上を取り消すと残額が戻る"
-      (let [db (st/unpost-line db "l1")]
+      (let [before db
+            db (st/unpost-line db "l1" "2026-12-25")]
         (is (= 59320 (st/open-amount db (inv/invoice-by-id db "i1"))))
-        (is (= :open (st/line-status db (line db "l1"))))))))
+        (is (= :open (st/line-status db (line db "l1"))))
+        (testing "起こした仕訳は消えず、反対仕訳と互いを指す"
+          (let [original (entry-of db entry-id)
+                reversal (entry-of db (:voided-by original))]
+            (is (= (entry-of before entry-id) (dissoc original :voided-by)))
+            (is (= (inc (count (:entries before))) (count (:entries db))))
+            (is (= [entry-id "2026-12-25"] ((juxt :reverses :recorded-on) reversal)))))
+        (testing "取り消した仕訳とその反対仕訳は、照合の相手にも、学ぶ材料にもならない"
+          (is (= :entry-not-found (:skipped (st/post-line db "l1" {:type :entry :entry-id entry-id}))))
+          (is (nil? (st/posted-entry db "l1")))
+          (is (not-any? #(= :entry (:type %)) (:candidates (cands db "l1")))))
+        (testing "もう 1 度計上できる"
+          (is (some? (:entry-id (st/post-line db "l1" (:preselected (cands db "l1")))))))))))
+
+(deftest voided-entries-are-not-reused
+  (let [entry (fn [db] (core/append-entry db {:date "2026-12-01" :memo "ﾃﾞﾝｷ ﾘﾖｳ" :lines [{:account "水道光熱費" :debit 7000 :credit 0}
+                                                                                          {:account "普通預金" :debit 0 :credit 7000}]}))
+        [db entry-id] (entry (add-line sample-db {:date "2026-12-01" :amount -7000 :description "ﾃﾞﾝｷ ﾘﾖｳ"}))
+        id (:id (last (:statement-lines db)))
+        offered (fn [db] (set (keep :entry-id (:candidates (cands db id)))))
+        void #(core/void-entries % (fn [e] (= entry-id (:id e))))
+        matched (:db (st/post-line db id {:type :entry :entry-id entry-id}))
+        learned (fn [db] (some #(contains? (:accounts %) "水道光熱費") (vals (st/learn db))))]
+    (testing "照合の候補は、取り消すと消える"
+      (is (contains? (offered db) entry-id))
+      (is (= #{} (offered (void db)))))
+    (testing "照合した仕訳が取り消されたら、行は未処理に戻る"
+      (is (= :matched (st/line-status matched (line matched id))))
+      (is (= :open (st/line-status (void matched) (line (void matched) id))))
+      (is (nil? (st/matched-entry (void matched) (line matched id)))))
+    (testing "科目の付け方は、取り消した仕訳から学ばない"
+      (is (learned db))
+      (is (not (learned (void db)))))))
 
 (defn- fee-db []
   (add-line sample-db {:date "2026-11-29" :amount 58880 :description "ﾌﾘｺﾐ ｶ)ﾐﾅﾄ"}))

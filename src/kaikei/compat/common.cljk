@@ -51,9 +51,11 @@
   (when (= scheme (get-in line [:invoice :scheme])) (get-in line [:invoice :code])))
 
 (defn invoice-entry?
-  "請求書から起こした仕訳か（kaikei.invoice/post が origin に付ける）。"
+  "請求書から起こした仕訳か（kaikei.invoice/post が origin に付ける）。その取消の
+  反対仕訳も含む —— 税区分を同じ書き方にしないと、取り込み先で差し引き 0 にならない。"
   [entry]
-  (= :invoice (get-in entry [:origin :format])))
+  (let [{:keys [format kind]} (:origin entry)]
+    (or (= :invoice format) (and (= :reversal format) (= :invoice kind)))))
 
 (defn export-tax-code
   "日本の仕訳 CSV（MF・freee・弥生）に書く税区分。請求書から起こした仕訳の行は
