@@ -31,6 +31,8 @@
 
 (def storage-key "itonami.kaikei.v1")
 (def ^:private revision-key "itonami.kaikei.v1.revision")
+;; 更新番号（revision）を書かない前の版が残した帳簿を、最初の変更の前のまま取っておく場所。
+(def ^:private old-ledger-key "itonami.kaikei.v1.before-update")
 
 ;; ───────── effects / coeffects ─────────
 
@@ -85,6 +87,14 @@
 (def ^:private idb-expected (atom ::unloaded))
 (def ^:private idb-revision (atom ::unloaded))
 (def ^:private idb-conflict? (atom false))
+;; 前の版が書いた帳簿の文字列。前の版の帳簿でなければ nil。
+(def ^:private old-ledger (atom nil))
+
+(defn- ledger-content?
+  "保存された文字列に、控える中身があるか。読めない文字列は、あるものとして扱う。"
+  [text]
+  (try (boolean (some #(and (coll? %) (seq %)) (vals (:data (edn/read-string text)))))
+       (catch :default _ true)))
 
 (defn- valid-revision? [v]
   (or (nil? v) (and (number? v) (js/Number.isSafeInteger v) (pos? v))))
@@ -95,10 +105,11 @@
    ;; IndexedDB に無く localStorage にだけあるもの（前の版の保存）は、そちらを読む。
    ;; 次の保存で IndexedDB へ移り、localStorage の分は消える。
    (-> (idb-request [idb-store files-store] "readonly"
-                    (fn [state files] [(.get state storage-key) (.get state revision-key) (.getAllKeys files)]))
+                    (fn [state files] [(.get state storage-key) (.get state revision-key) (.getAllKeys files)
+                                         (.get state old-ledger-key)]))
        ;; 旧保存領域が読めない場合は「旧データなし」と判断しない。
        ;; 既存 IndexedDB がある場合は旧領域を読む必要はない。
-       (.then (fn [[v revision keys]]
+       (.then (fn [[v revision keys kept]]
                 (when-not (valid-revision? revision) (throw (js/Error. "invalid ledger revision")))
                 (let [legacy (if (some? v) (local-get) (.getItem js/localStorage storage-key))
                       originals (into #{} (filter tax/original-storage-key?)
@@ -106,8 +117,11 @@
                   (reset! idb-expected (when (some? v) v))
                   (reset! idb-revision revision)
                   (reset! legacy-migration-source (when (nil? v) legacy))
+                  (reset! old-ledger (cond (some? kept) kept
+                                           (nil? revision) (let [text (if (some? v) v legacy)]
+                                                             (when (and (some? text) (ledger-content? text)) text))))
                   (rf/dispatch [::loaded (if (some? v) v legacy) :indexeddb (and (some? v) (some? legacy))
-                                originals]))))
+                                originals (when (some? @old-ledger) (if (some? kept) :kept :unchanged))]))))
        (.catch (fn [e] (rf/dispatch [::load-failed (and (some? e) (= (.-message e) "storage-upgrade-blocked"))]))))))
 
 (def ^:private store-tail (atom (js/Promise.resolve nil)))
@@ -184,6 +198,11 @@
                                         (reset! next-revision (if revision (inc revision) 1))
                                         (.put state @next-revision revision-key)
                                         (if text (.put state text storage-key) (.delete state storage-key))
+                                        ;; 前の版の帳簿は、最初の変更と同じ transaction で控えを残す。
+                                        ;; 控えを残せなければ変更も保存しない。全消去は控えも消す。
+                                        (cond clear? (.delete state old-ledger-key)
+                                              (and (nil? revision) (some? @old-ledger))
+                                              (.put state @old-ledger old-ledger-key))
                                         (when put (.put files (:bytes put) (:id put)))
                                         ;; The source reads must precede deletion, including for a
                                         ;; workspace saved before originals were archived.
@@ -233,6 +252,13 @@
                            (when file-op (reset! file-write-failed? true))
                            (when clear-snapshot (rf/dispatch [::clear-failed]))
                            (rf/dispatch [::store-failed (or (.-message e) "IndexedDB への保存に失敗しました")]))))))))
+
+(rf/reg-fx
+ ::drop-old-ledger
+ (fn [_]
+   (-> (idb-request "readwrite" #(.delete % old-ledger-key))
+       (.then (fn [_] (reset! old-ledger nil) (rf/dispatch [::old-ledger-dropped])))
+       (.catch (fn [_] (rf/dispatch [::old-ledger-error "控えを消せませんでした。控えはこの端末に残っています。"]))))))
 
 (rf/reg-fx
  ::download
@@ -332,9 +358,35 @@
      (catch :default _
        {:db (assoc-in db [:ui :legacy-backup-error] "旧保存データを JSON に変換できませんでした。EDN の控えを保存し、元のデータを消去しないでください。")}))))
 
+;; 前の版の帳簿の控え。:unchanged は、まだ何も変えていない（保存されているのが前の版のまま）。
+;; :kept は、変更の前の写しを別に取ってある。
+(rf/reg-event-fx
+ :export-old-ledger
+ (fn [{:keys [db]} [_ format]]
+   (try
+     (let [text @old-ledger
+           json (when (= format :json)
+                  (:bytes (export/export (merge core/empty-db (:data (edn/read-string text))) "kaikei-json")))]
+       (when-not (if (= format :json) json text) (throw (js/Error. "no old ledger")))
+       {:db (update db :ui assoc :old-ledger-saved? true :old-ledger-error nil)
+        ::download (if (= format :json)
+                     {:filename "kaikei-before-update.json" :mime "application/json;charset=utf-8" :bytes json}
+                     {:filename "kaikei-before-update.edn" :mime "text/plain;charset=utf-8" :bytes text})})
+     (catch :default _
+       {:db (assoc-in db [:ui :old-ledger-error] "控えを書き出せませんでした。ブラウザの保存データは消去しないでください。")}))))
+
+(rf/reg-event-fx
+ :drop-old-ledger
+ (fn [{:keys [db]} _]
+   (when (and (= :kept (get-in db [:ui :old-ledger])) (get-in db [:ui :old-ledger-saved?]))
+     {::drop-old-ledger true})))
+
+(rf/reg-event-db ::old-ledger-dropped (fn [db _] (update db :ui dissoc :old-ledger :old-ledger-saved? :old-ledger-error)))
+(rf/reg-event-db ::old-ledger-error (fn [db [_ msg]] (assoc-in db [:ui :old-ledger-error] msg)))
+
 (rf/reg-event-db
  ::loaded
- (fn [db [_ text backend legacy-extra? originals]]
+ (fn [db [_ text backend legacy-extra? originals old]]
    (try
      (let [stored (when (some? text) (edn/read-string text))]
        (when (and (some? text) (not (and (map? stored) (map? (:data stored)))))
@@ -342,7 +394,7 @@
        {:data (if stored (merge core/empty-db (:data stored)) core/empty-db)
         :backend backend
         :ui (merge (:ui db) {:booting? false :legacy-extra? (or legacy-extra? (get-in db [:ui :legacy-extra?]))
-                            :tax-originals originals}
+                            :tax-originals originals :old-ledger old}
                    (select-keys (:settings stored) [:fy-start :pl-style]))})
      (catch :default _
        (assoc-in db [:ui :load-error] "保存済みの帳簿を読み取れませんでした。データを保護するため編集を停止しました。ブラウザの保存データを消去せず、復旧方法を確認してください。")))))
@@ -392,10 +444,16 @@
 (defn- reg-ui-event [id f]
   (rf/reg-event-db id (fn [db event] (f db event))))
 
+(defn- old-ledger-kept
+  "保存が済んだら、前の版の帳簿は別に取ってある写しになる。"
+  [db]
+  (cond-> db (get-in db [:ui :old-ledger]) (assoc-in [:ui :old-ledger] :kept)))
+
 (rf/reg-event-db ::stored-ok
                 (fn [db [_ archived]]
                   (-> db
                       (assoc-in [:ui :store-error] nil)
+                      old-ledger-kept
                       (update-in [:ui :tax-originals] (fnil into #{}) archived))))
 (rf/reg-event-db ::store-failed (fn [db [_ msg]] (assoc-in db [:ui :store-error] msg)))
 
@@ -611,7 +669,8 @@
                       :confirm-delete-file nil :confirm-delete-invoice nil)
               ;; 消した請求書だけを閉じる。別の請求書を開いていれば残す。
               (update-in [:ui :invoice] (fn [id] (when (some #(= id (:id %)) (:invoices data)) id)))
-              (update-in [:ui :tax-originals] (fnil into #{}) archived))
+              (update-in [:ui :tax-originals] (fnil into #{}) archived)
+              old-ledger-kept)
       ::focus (back-to (if (get-in db [:ui :confirm-delete-invoice]) "invoice" "file"))}
      (do
        (reset! file-write-failed? true)
@@ -672,6 +731,7 @@
 (rf/reg-event-fx
  ::clear-committed
  (fn [{:keys [db]} [_ snapshot archived]]
+   (reset! old-ledger nil)
    (if (= snapshot (:data db))
      {:db (update-in (cleared-db db) [:ui :tax-originals] (fnil into #{}) archived)
       ::focus (back-to "clear")}
@@ -953,6 +1013,19 @@
        [:div {:class "kk-warnings kk-app" :role "alert"}
         [:p "別の旧保存データがこの端末に残っています。現在の帳簿とは異なる可能性があります。消去せず、控えを保存して内容を確認してください。"]
         [:button {:type "button" :on-click (fn [_] (rf/dispatch [:export-legacy-backup]))} "旧保存データを控えとして保存（EDN）"]])
+     (when-let [old (:old-ledger ui)]
+       [:section {:class "kk-app" :aria-label "前の版の帳簿の控え" :data-old-ledger (name old)}
+        [:p (if (= old :unchanged)
+              "この帳簿は前の版の kaikei で作られました。仕訳と金額はそのまま開いています。変更を始める前に、前の版の帳簿の控えを保存してください。"
+              "前の版の帳簿は、変更する前のままこの端末に取ってあります。控えとして保存できます。")]
+        [:p "これからは、計上した仕訳を取り消すと、削除せずに反対の仕訳を足します。変更した帳簿を前の版へ戻すことはできません。kaikei を開いているほかのタブは、再読み込みしてください。"]
+        [:p "JSON は kaikei に取り込めます。EDN は保存データそのものです。どちらも、取り込んだ元のファイルの中身は含みません。"]
+        [:div {:class "kk-toolbar-group"}
+         [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:export-old-ledger :json]))} "前の版の帳簿を JSON で保存"]
+         [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:export-old-ledger :edn]))} "前の版の保存データを EDN で保存"]
+         (when (and (= old :kept) (:old-ledger-saved? ui))
+           [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:drop-old-ledger]))} "保存したので、この端末の控えを消す"])]
+        (when-let [err (:old-ledger-error ui)] [:p {:class "kk-warnings" :role "alert"} err])])
      (when-let [e (:store-error ui)]
        [:p {:class "kk-warnings kk-app" :role "alert"}
         (str "この端末に保存できませんでした（" e "）。書き出して手元に残してください。")])

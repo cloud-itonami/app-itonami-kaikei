@@ -45,3 +45,4 @@ Every value is synthetic, and no real ledger is included. The shapes (column ord
 | `xero-manual-journal.csv` | Xero Central "Add, import and post manual journals" (UK). Only the first row of a journal has Narration and Date, the Amount is signed, and dates are dd/mm/yyyy. Whether the header has the `*` prefix is unverified. |
 
 Line endings are CRLF.
+| `october-ledger.json` | A ledger as kaikei's own build of 2026-10-24 stored it (commit `8e128c8`, the copy that itonami.cloud served), and what that build computed from it: entries, invoices, statement lines, reports and the JSON export. Made with synthetic data by `make-october-ledger.mts`. `october-ledger.browser.mts` opens it with the current build. |
