@@ -676,7 +676,7 @@
          {:keys [invoice errors]} (invoice/draft->invoice draft (exp-of db) base)]
      (if errors
        (assoc-in db [:ui :invoice-errors] errors)
-       (let [{data :db :keys [id]} (invoice/save-invoice (:data db) invoice)]
+       (let [{data :db :keys [id]} (invoice/save-invoice (:data db) invoice (today))]
          (-> db
              (assoc :data data)
              (update :ui assoc :invoice-draft nil :invoice-errors nil :invoice id
@@ -686,8 +686,8 @@
   (-> db (assoc :data data) (assoc-in [:ui :period] nil)))
 
 (reg-data-event :post-invoice (fn [db [_ id]] (after-posting db (:db (invoice/post (:data db) id)))))
-(reg-data-event :repost-invoice (fn [db [_ id]] (after-posting db (:db (invoice/repost (:data db) id)))))
-(reg-data-event :unpost-invoice (fn [db [_ id]] (after-posting db (invoice/unpost (:data db) id))))
+(reg-data-event :repost-invoice (fn [db [_ id]] (after-posting db (:db (invoice/repost (:data db) id (today))))))
+(reg-data-event :unpost-invoice (fn [db [_ id]] (after-posting db (invoice/unpost (:data db) id (today)))))
 
 (reg-data-event
  :post-all-invoices
@@ -699,7 +699,7 @@
 (reg-data-event
  :delete-invoice
  (fn [db [_ id]]
-   (-> (after-posting db (invoice/delete-invoice (:data db) id))
+   (-> (after-posting db (invoice/delete-invoice (:data db) id (today)))
        (update :ui assoc :invoice nil :confirm-delete-invoice nil))))
 
 (reg-data-event
@@ -787,7 +787,7 @@
 (reg-data-event :exclude-statement-line
                 (fn [db [_ id]] (after-statement db (statement/post-line (:data db) id {:type :exclude}))))
 (reg-data-event :unpost-statement-line
-                (fn [db [_ id]] (-> db (assoc :data (statement/unpost-line (:data db) id))
+                (fn [db [_ id]] (-> db (assoc :data (statement/unpost-line (:data db) id (today)))
                                     (update :ui assoc :statement-line-result nil :period nil))))
 
 (reg-data-event

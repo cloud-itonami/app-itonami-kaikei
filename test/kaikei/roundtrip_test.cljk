@@ -4,9 +4,11 @@
   日付・勘定科目・金額が保たれること。"
   (:require [cljs.test :refer [deftest is testing]]
             ["fs" :as fs]
+            [kaikei.compat.common :as common]
             [kaikei.core :as core]
             [kaikei.export :as export]
-            [kaikei.ingest :as ingest]))
+            [kaikei.ingest :as ingest]
+            [kaikei.invoice :as invoice]))
 
 (defn- bytes-of [f] (js/Uint8Array. (fs/readFileSync (str "test/fixtures/" f))))
 
@@ -106,3 +108,21 @@
       (is (some #(re-find #"対象外 と書きました" %) (:notes (export/export db "yayoi"))))))
   (testing "形式の受けない文字コードは選べない"
     (is (:error (export/export (load-db "mf.csv") "qbo-csv" {:encoding "shift_jis"})))))
+
+(deftest voided-entries-are-exported-in-full
+  ;; 会計の提出に使う形式は、取消の前後の仕訳をすべて、金額と摘要を伏せずに書く
+  ;; （AWAI-4171 / ZB6-036）。
+  (let [db (:db (invoice/post-all (db-of core/sample-import)))
+        id (get-in (first (filter #(get-in % [:origin :invoice-id]) (:entries db))) [:origin :invoice-id])
+        db (:db (invoice/post (invoice/unpost db id "2026-12-25") id))
+        money (fn [db fmt]
+                ;; xero-csv は勘定科目の名前でなくコードを書くので、金額だけを比べる
+                (let [cells (if (= "xero-csv" fmt) (juxt #(:debit % 0) #(:credit % 0)) (juxt :account #(:debit % 0) #(:credit % 0)))]
+                  (sort-by pr-str (map (fn [e] [(:date e) (sort-by pr-str (map cells (:lines e)))]) (:entries db)))))]
+    (is (= 14 (count (:entries db))) "仕訳 10・計上 2・反対仕訳 1・計上し直し 1")
+    (doseq [fmt ["yayoi" "mf" "freee" "xero-json" "xero-csv" "qbo-json" "qbo-csv" "kaikei-json"]]
+      (testing fmt
+        (is (= (money db fmt) (money (again db fmt) fmt)))))
+    (testing "日本の CSV の税区分は、請求書の仕訳もその反対仕訳も「対象外」"
+      (let [reversal (first (filter :reverses (:entries db)))]
+        (is (= #{"対象外"} (set (map #(common/export-tax-code reversal % :mf) (:lines reversal)))))))))

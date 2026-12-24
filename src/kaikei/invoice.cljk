@@ -294,15 +294,15 @@
 ;; ───────── 計上 ─────────
 
 (defn posted-entry
-  "請求書から起こした仕訳（無ければ nil）。"
+  "請求書から起こした、取り消していない仕訳（無ければ nil）。"
   [db invoice-id]
-  (first (filter #(= invoice-id (get-in % [:origin :invoice-id])) (:entries db))))
+  (first (filter #(= invoice-id (get-in % [:origin :invoice-id])) (core/live-entries db))))
 
 (defn- in-ledger?
   "Xero の Journals の取り込みで、この請求書の仕訳がもう帳簿にあるか（SourceID）。"
   [db inv]
   (let [src (get-in inv [:origin :id])]
-    (boolean (and src (some #(= src (get-in % [:origin :source-id])) (:entries db))))))
+    (boolean (and src (some #(= src (get-in % [:origin :source-id])) (core/live-entries db))))))
 
 (def blocker-label
   {:status "下書き・取消の請求書は計上しません"
@@ -405,9 +405,10 @@
       (or partner (:subject inv)) (assoc :memo (text/join " " (remove blank? [partner (:subject inv)]))))))
 
 (defn unpost
-  "請求書から起こした仕訳を消す。"
-  [db invoice-id]
-  (update db :entries #(filterv (fn [e] (not= invoice-id (get-in e [:origin :invoice-id]))) %)))
+  "請求書から起こした仕訳を取り消す（反対仕訳を足し、元の仕訳は残す）。on は取り消す日。"
+  ([db invoice-id] (unpost db invoice-id nil))
+  ([db invoice-id on]
+   (core/void-entries db #(= invoice-id (get-in % [:origin :invoice-id])) on)))
 
 (defn invoice-by-id [db id]
   (first (filter #(= id (:id %)) (:invoices db))))
@@ -423,9 +424,17 @@
     {:db db :skipped :not-found}))
 
 (defn repost
-  "計上し直す（仕訳を消してから起こす）。計上できない状態なら消すだけ。"
-  [db id]
-  (post (unpost db id) id))
+  "計上し直す（仕訳を取り消してから起こす）。計上できない状態なら取り消すだけ。
+  いまの仕訳と同じものになるなら何もしない。"
+  ([db id] (repost db id nil))
+  ([db id on]
+   (let [current (posted-entry db id)
+         voided (unpost db id on)
+         {:keys [entry-id] :as result} (post voided id)
+         again (when entry-id (posted-entry (:db result) id))]
+     (if (and current again (= (dissoc current :id) (dissoc again :id)))
+       {:db db :entry-id (:id current)}
+       result))))
 
 (defn post-all
   "まだ計上していない、発行済み・入金済みの請求書をすべて計上する。戻りは
@@ -462,23 +471,28 @@
 
 (defn save-invoice
   "請求書を足すか置き換える（:id が帳簿にあれば置き換え）。計上済みの請求書は
-  計上し直す —— 取消・下書きになったら仕訳を消すだけ。戻りは {:db :id}。"
-  [db inv]
+  計上し直す —— 取消・下書きになったら仕訳を取り消すだけ。戻りは {:db :id}。"
+  ([db inv] (save-invoice db inv nil))
+  ([db inv on]
   (let [existing (when (:id inv) (invoice-by-id db (:id inv)))
         id (or (:id existing)
-               (str "i" (inc (reduce max 0 (map invoice-id-number (:invoices db))))))
+               (str "i" (inc (reduce max 0 (concat (map invoice-id-number (:invoices db))
+                                                    ;; 消した請求書の番号は、残した仕訳が指しているので使わない
+                                                    (map #(invoice-id-number {:id (get-in % [:origin :invoice-id])})
+                                                         (:entries db)))))))
         inv (assoc inv :id id)
         was-posted? (some? (posted-entry db id))
         db (if existing
              (update db :invoices (fn [is] (mapv #(if (= id (:id %)) inv %) is)))
              (update db :invoices (fnil conj []) inv))]
-    {:db (if was-posted? (:db (repost db id)) db) :id id}))
+    {:db (if was-posted? (:db (repost db id on)) db) :id id})))
 
 (defn delete-invoice
-  "請求書を消す（起こした仕訳も消す）。"
-  [db id]
-  (-> (unpost db id)
-      (update :invoices #(filterv (fn [inv] (not= id (:id inv))) %))))
+  "請求書を消す。起こした仕訳は消さずに取り消す。"
+  ([db id] (delete-invoice db id nil))
+  ([db id on]
+   (-> (unpost db id on)
+       (update :invoices #(filterv (fn [inv] (not= id (:id inv))) %)))))
 
 ;; ───────── 単価 × 数量 ─────────
 

@@ -7,6 +7,7 @@
      \"currency\": \"JPY\",
      \"accounts\": [{\"name\", \"class\", \"class_source\", \"code\", \"qbo\": {…}, \"xero\": {…}}],
      \"entries\": [{\"id\", \"date\", \"number\", \"memo\", \"note\", \"adjustment\",
+                   \"voided_by\", \"reverses\", \"recorded_on\",
                    \"lines\": [{\"account\", \"debit\", \"credit\", \"sub_account\", \"department\",
                               \"partner\", \"partner_type\", \"description\", \"tax\": {\"scheme\", \"code\"},
                               \"tax_amount\", \"invoice\": {\"scheme\", \"code\"},
@@ -92,6 +93,9 @@
                 (get m "memo") (assoc :memo (get m "memo"))
                 (get m "note") (assoc :note (get m "note"))
                 (true? (get m "adjustment")) (assoc :adjustment? true)
+                (string? (get m "voided_by")) (assoc :voided-by (get m "voided_by"))
+                (string? (get m "reverses")) (assoc :reverses (get m "reverses"))
+                (string? (get m "recorded_on")) (assoc :recorded-on (get m "recorded_on"))
                 (read-origin (get m "origin")) (assoc :origin (read-origin (get m "origin"))))})))
 
 (defn- read-account [m]
@@ -483,6 +487,9 @@
                                      ["memo" (:memo e)]
                                      ["note" (:note e)]
                                      ["adjustment" (when (:adjustment? e) true)]
+                                     ["voided_by" (:voided-by e)]
+                                     ["reverses" (:reverses e)]
+                                     ["recorded_on" (:recorded-on e)]
                                      ["lines" (mapv line-out (:lines e))]
                                      ["origin" (origin-out (:origin e))]])))]
     ["invoices" (mapv invoice-out (:invoices db))]

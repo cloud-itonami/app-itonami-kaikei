@@ -2,8 +2,10 @@
   "請求書（第 3 スライス、JUN-321）: 税率ごとの合計、適格請求書の記載事項の検査、
   計上した仕訳、単価 × 数量。"
   (:require [cljs.test :refer [deftest is testing]]
+            [kaikei.compat.native :as native]
             [kaikei.core :as core]
-            [kaikei.invoice :as inv]))
+            [kaikei.invoice :as inv]
+            [kaikei.json :as json]))
 
 (def sample-db (:db (core/merge-import core/empty-db core/sample-import)))
 
@@ -184,17 +186,124 @@
       (is (= 2 (count posted)))
       (is (= [] skipped))
       (is (= 12 (count (:entries db)))))
-    (testing "取消にすると、起こした仕訳が消える"
+    (testing "取消にすると、起こした仕訳は残り、反対仕訳が足される"
       (let [db (:db (inv/save-invoice db (assoc s1 :status :void)))]
         (is (nil? (inv/posted-entry db (:id s1))))
-        (is (= 11 (count (:entries db))))))
+        (is (= 13 (count (:entries db))))))
     (testing "計上済みの請求書を直すと、計上し直す"
       (let [db (:db (inv/save-invoice db (assoc-in s1 [:lines 0 :amount] 60000)))]
         (is (= 70320 (:debit (first (:lines (inv/posted-entry db (:id s1)))))))))
-    (testing "消すと仕訳も消える"
+    (testing "請求書を消しても、起こした仕訳は取り消されて残る"
       (let [db (inv/delete-invoice db (:id s1))]
         (is (nil? (inv/invoice-by-id db (:id s1))))
-        (is (nil? (inv/posted-entry db (:id s1))))))))
+        (is (nil? (inv/posted-entry db (:id s1))))
+        (is (= 13 (count (:entries db))))))))
+
+;; ───────── 取消（帳簿に載せた仕訳は消えない。AWAI-4171） ─────────
+
+(defn- unmarked [e] (dissoc e :voided-by))
+
+(defn- kept?
+  "before の仕訳が、取消の印のほかは 1 つも変わらず after に残っているか。"
+  [before after]
+  (= (:entries before)
+     (let [ids (set (map :id (:entries before)))]
+       (mapv (fn [a b] (if (:voided-by a) b (unmarked b)))
+             (:entries before) (filter #(ids (:id %)) (:entries after))))))
+
+(defn- balances [db] (into {} (for [[a rows] (group-by :account (mapcat :lines (:entries db)))
+                                    :let [n (reduce + 0 (map #(- (:debit % 0) (:credit % 0)) rows))]
+                                    :when (not (zero? n))]
+                                [a n])))
+
+(deftest posted-entries-are-voided-never-removed
+  (let [plain sample-db
+        {:keys [db]} (inv/post-all plain)
+        s1 (by-number db "INV-0001")
+        id (:id s1)
+        original (inv/posted-entry db id)
+        s2-id (:id (by-number db "A-102"))]
+    (testing "仕訳を消す関数は無い"
+      (is (nil? (get (ns-publics 'kaikei.core) 'delete-entry))))
+    (doseq [[label op] [["計上の取消" #(inv/unpost % id "2026-12-25")]
+                        ["取消にして保存" #(:db (inv/save-invoice % (assoc s1 :status :void) "2026-12-25"))]
+                        ["請求書の削除" #(inv/delete-invoice % id "2026-12-25")]]]
+      (testing label
+        (let [after (op db)
+              reversal (first (filter #(= (:id original) (:reverses %)) (:entries after)))]
+          (is (kept? db after))
+          (is (= (inc (count (:entries db))) (count (:entries after))))
+          (is (= (:id reversal) (:voided-by (first (filter #(= (:id original) (:id %)) (:entries after))))))
+          (is (= [(:date original) "2026-12-25" {:format :reversal :kind :invoice}]
+                 ((juxt :date :recorded-on :origin) reversal)))
+          (is (= (map (juxt :account :debit :credit) (:lines original))
+                 (map (juxt :account :credit :debit) (:lines reversal))))
+          (is (= (balances (:db (inv/post plain s2-id))) (balances after)) "残高は、計上しなかったときと同じ")
+          (is (= [] (core/invalid-entries after))))))
+    (testing "いま有効な仕訳には、取り消した仕訳も反対仕訳も入らない"
+      (is (= (remove #(= (:id original) (:id %)) (:entries db))
+             (core/live-entries (inv/unpost db id)))))
+    (testing "取り込んだ仕訳を取り消したら、その請求書はまた計上できる"
+      (let [db (-> (:db (inv/post plain id))
+                   (update :entries (fn [es] (mapv #(if (= id (get-in % [:origin :invoice-id])) (assoc % :origin {:format :xero-json :source-id "S-1"}) %) es)))
+                   (update :invoices (fn [is] (mapv #(if (= id (:id %)) (assoc % :origin {:id "S-1"}) %) is))))
+            blocker #(inv/post-blocker % (inv/invoice-by-id % id))]
+        (is (= :in-ledger (blocker db)))
+        (is (nil? (blocker (core/void-entries db #(= "S-1" (get-in % [:origin :source-id]))))))))
+    (testing "2 度取り消しても、反対仕訳は 1 つ"
+      (let [once (inv/unpost db id)]
+        (is (= once (inv/unpost once id)))))
+    (testing "金額を直すと、元の仕訳・反対仕訳・新しい仕訳の 3 つが残る"
+      (let [after (:db (inv/save-invoice db (assoc-in s1 [:lines 0 :amount] 60000)))]
+        (is (kept? db after))
+        (is (= (+ 2 (count (:entries db))) (count (:entries after))))
+        (is (not= (:id original) (:id (inv/posted-entry after id))))))
+    (testing "仕訳が変わらない計上し直しは、何も足さない"
+      (is (= db (:db (inv/repost db id))))
+      (is (= db (:db (inv/save-invoice db s1)))))
+    (testing "消した請求書の番号は、次の請求書に使わない"
+      (let [{db :db new-id :id} (inv/save-invoice db (dissoc s1 :id))
+            gone (inv/delete-invoice (:db (inv/post db new-id)) new-id)]
+        (is (not= new-id (:id (inv/save-invoice gone (dissoc s1 :id)))))))))
+
+(deftest voided-entries-survive-a-round-trip
+  (let [db (:db (inv/post-all sample-db))
+        s1 (by-number db "INV-0001")
+        ;; 取り消して、同じ内容で計上し直す: 同じ形の仕訳が 2 件と反対仕訳が 1 件
+        db (:db (inv/post (inv/unpost db (:id s1) "2026-12-25") (:id s1)))
+        parsed (native/read-data (json/parse (native/write db)))
+        marks (fn [db] (map (juxt :id :date :voided-by :reverses :recorded-on) (:entries db)))]
+    (testing "帳簿 JSON は、取消の印と日付を運ぶ"
+      (let [{back :db :keys [duplicates]} (core/merge-import core/empty-db parsed)]
+        (is (= 0 duplicates))
+        (is (= (marks db) (marks back)))))
+    (testing "同じ帳簿 JSON をもう 1 度取り込んでも、増えない"
+      (let [{back :db :keys [added]} (core/merge-import db parsed)]
+        (is (= 0 added))
+        (is (= (:entries db) (:entries back)))))
+    (testing "取り消していない帳簿に、取消のある帳簿を合わせると、取消と反対仕訳が 1 組で入る"
+      (let [before (:db (inv/post-all sample-db))
+            {back :db} (core/merge-import before parsed)]
+        (is (= 1 (count (filter :voided-by (:entries back))) (count (filter :reverses (:entries back)))))
+        (is (= (balances before) (balances back)))))
+    (testing "番号の重なる別の帳簿に取り込むと、印は振り直した番号を指す"
+      (let [other (first (core/append-entry core/empty-db {:date "2026-01-01" :lines [{:account "現金" :debit 1 :credit 0}
+                                                                                       {:account "売上高" :debit 0 :credit 1}]}))
+            shifted (update other :entries (fn [es] (mapv #(assoc % :id (:id (last (:entries db)))) es)))
+            {back :db} (core/merge-import shifted parsed)
+            by-id (into {} (map (juxt :id identity) (:entries back)))
+            voided (filter :voided-by (:entries back))]
+        (is (= 1 (count voided)))
+        (doseq [e voided] (is (= (:id e) (:reverses (by-id (:voided-by e))))))))
+    (testing "相手の仕訳が無い取消の印は、取り込まない"
+      (let [{back :db} (core/merge-import core/empty-db (update parsed :entries (fn [es] (filterv #(not (:reverses %)) es))))]
+        (is (not-any? :voided-by (:entries back)))))
+    (testing "印を持てない形式でも、3 件とも書き出し、取り込むと残高が合う"
+      (let [plain (update parsed :entries (fn [es] (mapv #(dissoc % :id :voided-by :reverses :recorded-on :origin) es)))
+            {back :db :keys [duplicates]} (core/merge-import core/empty-db (dissoc plain :invoices :statement-lines :statement-accounts))]
+        (is (= 0 duplicates))
+        (is (= (balances db) (balances back)))
+        (is (= 0 (:added (core/merge-import back (dissoc plain :invoices :statement-lines :statement-accounts)))))))))
 
 ;; ───────── 作成 ─────────
 

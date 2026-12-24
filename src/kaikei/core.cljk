@@ -675,6 +675,16 @@
         (update-in [:accounts account-name] assoc :class class :class-source :user))
     db))
 
+(defn voided? "反対仕訳で取り消された仕訳か。" [e] (some? (:voided-by e)))
+(defn reversal? "取消のために足した反対仕訳か。" [e] (some? (:reverses e)))
+
+(defn live-entries
+  "取り消していない仕訳（取り消した仕訳とその反対仕訳を除く）。「計上済みか」
+  「照合の相手か」のように、いま有効な仕訳を探すときに使う。残高と帳票は
+  :entries をすべて数える（元の仕訳と反対仕訳で差し引き 0 になる）。"
+  [db]
+  (remove #(or (voided? %) (reversal? %)) (:entries db)))
+
 (defn used-accounts
   "仕訳に出てくる勘定科目名（出現順を保たず、名前順）。"
   [db]
@@ -725,6 +735,13 @@
   "重複の判定に使う形。日付と、勘定科目・借方・貸方の多重集合。"
   [entry]
   [(:date entry) (sort (map (juxt :account #(:debit % 0) #(:credit % 0)) (:lines entry)))])
+
+(defn- linked? [entry] (or (voided? entry) (reversal? entry)))
+
+(defn- linked-key
+  "取消で結ばれた仕訳の重複の判定。形が同じ仕訳がほかにもあるので、id も見る。"
+  [entry]
+  [:linked (:id entry) (voided? entry) (reversal? entry) (fingerprint entry)])
 
 (defn- id-number [entry]
   (or (some->> (:id entry) (text/re-matches #"e(\d+)") second parse-long) 0))
@@ -821,7 +838,7 @@
                 [existing {}]
                 (:statement-accounts parsed))
         lines (vec (:statement-lines db))
-        status-of (let [posted (set (for [e (:entries db)
+        status-of (let [posted (set (for [e (live-entries db)
                                           :when (= :statement (get-in e [:origin :format]))
                                           id (remove nil? (cons (get-in e [:origin :line-id]) (get-in e [:origin :line-ids])))]
                                       id))]
@@ -1060,15 +1077,20 @@
                                     c))
              with-accounts (reduce (fn [d c] (ensure-account d c {:code c :xero {:code c}})) with-accounts unresolved)
              parsed-entries (map (comp relink resolve-codes) (:entries parsed))
-             seen (into {} (map (juxt fingerprint :id) (:entries with-accounts)))
+             ;; 同じ形の仕訳の id（取り消していないものから先に使う）。取込側の仕訳 1 件に
+             ;; 帳簿側の 1 件を対応させる —— 取消と計上し直しのある帳簿の CSV には、同じ形の
+             ;; 仕訳が 2 件入るので、「形が同じなら 2 件目は重複」とは言えない。
+             seen (reduce (fn [m e] (cond-> (update m (fingerprint e) (fnil conj []) (:id e))
+                                      (linked? e) (update (linked-key e) (fnil conj []) (:id e))))
+                          {} (sort-by linked? (:entries with-accounts)))
              counter (atom (reduce max 0 (map id-number (concat (:entries with-accounts) (:entries parsed)))))
              taken (atom (set (map :id (:entries with-accounts))))
              [db' added dup _ entry-ids]
              (reduce (fn [[d added dup seen emap] e]
-                       (let [fp (fingerprint e)
+                       (let [fp (if (linked? e) (linked-key e) (fingerprint e))
                              remember (fn [m id] (if (:id e) (assoc m (:id e) id) m))]
-                         (if-let [same (get seen fp)]
-                           [d added (inc dup) seen (remember emap same)]
+                         (if-let [same (first (get seen fp))]
+                           [d added (inc dup) (update seen fp subvec 1) (remember emap same)]
                            (let [own (:id e)
                                  id (if (and own (re-matches #"e\d+" (str own)) (not (@taken own)))
                                       own
@@ -1076,9 +1098,19 @@
                                  d (reduce (fn [d l] (ensure-account d (:account l) {})) d (:lines e))]
                              (swap! taken conj id)
                              [(update d :entries conj (assoc e :id id))
-                              (inc added) dup (assoc seen fp id) (remember emap id)]))))
+                              (inc added) dup seen (remember emap id)]))))
                      [with-accounts 0 0 seen {}]
                      parsed-entries)
+             ;; 取消の印（:voided-by・:reverses）を、振り直した id に合わせる。相手の無い印は外す
+             old-ids (set (map :id (:entries with-accounts)))
+             db' (update db' :entries
+                         (fn [es] (mapv (fn [e]
+                                          (if (or (old-ids (:id e)) (not (linked? e)))
+                                            e
+                                            (reduce (fn [e k]
+                                                      (if-let [to (get entry-ids (get e k))] (assoc e k to) (dissoc e k)))
+                                                    e (filter #(contains? e %) [:voided-by :reverses]))))
+                                        es)))
              ;; 元のファイルの記録（kaikei-json が運ぶ）: 同じ SHA-256 は 1 つに、id は空いていれば保つ
              [db' file-ids]
              (reduce (fn [[d m] f]
@@ -1117,9 +1149,6 @@
            (pos? dropped) (assoc :invoices-dropped dropped)
            (pos? lines-dropped) (assoc :lines-dropped lines-dropped)))))))
 
-(defn delete-entry [db id]
-  (update db :entries #(filterv (fn [e] (not= id (:id e))) %)))
-
 (defn append-entry
   "仕訳を 1 つ足す（重複の判定はしない —— 請求書の計上のように、呼ぶ側が
   origin で判定するもの）。id を振り、勘定科目を登録する。戻りは
@@ -1128,6 +1157,29 @@
   (let [id (str "e" (inc (reduce max 0 (map id-number (:entries db)))))
         db (reduce (fn [d l] (ensure-account d (:account l) {})) db (:lines entry))]
     [(update db :entries #(sort-entries (conj (vec %) (assoc entry :id id)))) id]))
+
+(defn- swap-sides [l] (assoc l :debit (:credit l 0) :credit (:debit l 0)))
+
+(defn void-entries
+  "pred に合う、まだ取り消していない仕訳を取り消す。帳簿に載せた仕訳は消さない
+  （AWAI-4171）: 借方と貸方を入れ替えた反対仕訳を同じ日付で足し、元の仕訳は
+  そのまま残して互いの id を持たせる。
+    元の仕訳   :voided-by 反対仕訳の id
+    反対仕訳   :reverses 元の仕訳の id、:recorded-on 取り消した日（呼ぶ側が渡したとき）"
+  ([db pred] (void-entries db pred nil))
+  ([db pred on]
+   (reduce (fn [d {:keys [id] :as e}]
+             (let [[d rid] (append-entry d (cond-> {:date (:date e)
+                                                    :memo (str "取消 " id (when-not (text/blank? (:memo e)) (str " " (:memo e))))
+                                                    :lines (mapv swap-sides (:lines e))
+                                                    :origin (cond-> {:format :reversal}
+                                                              (get-in e [:origin :format]) (assoc :kind (get-in e [:origin :format])))
+                                                    :reverses id}
+                                             (:adjustment? e) (assoc :adjustment? true)
+                                             on (assoc :recorded-on on)))]
+               (update d :entries (fn [es] (mapv #(if (= id (:id %)) (assoc % :voided-by rid) %) es)))))
+           db
+           (filterv pred (live-entries db)))))
 
 ;; ───────── 帳票 ─────────
 

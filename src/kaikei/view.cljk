@@ -575,6 +575,8 @@
       (when (:number e) [:span {:class "kk-number"} (str "No. " (:number e))])
       [:span {:class "kk-memo"} (or (:memo e) "")]
       (when (:adjustment? e) (chip "決算整理" "blue"))
+      (when (core/voided? e) (chip (str "取消済み（反対仕訳 " (:voided-by e) "）") "orange"))
+      (when (core/reversal? e) (chip (str (:reverses e) " の反対仕訳" (when-let [on (:recorded-on e)] (str "・" on " に取消"))) "orange"))
       (when-let [f (get-in e [:origin :format])] [:span {:class "kk-origin"} (name f)])]
      (when (seq problems)
        (into [:ul {:class "kk-warnings"}] (map (fn [p] [:li (core/problem-label p)]) (sort problems))))
