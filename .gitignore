@@ -6,3 +6,5 @@ node_modules/
 .wrangler/
 out/
 .nbb/
+wasm/.target/
+wasm/kaikei-rules/target/

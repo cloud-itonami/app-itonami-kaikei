@@ -1,0 +1,45 @@
+{
+  "schema": "kotoba.mcp-app.wasm-module.v1",
+  "appId": "network.awai.kaikei",
+  "legacyAppIds": [
+    "network.itonami.kaikei"
+  ],
+  "appVersion": "0.4.0",
+  "profile": "restricted-wasm-v1",
+  "target": "wasm32-unknown-unknown",
+  "artifactPath": "wasm/kaikei-rules.wasm",
+  "sha256": "0e80b99e22afdf10c91007c78e8f8f015703e1bb12046fee58b5b49209d7d583",
+  "byteLength": 2286,
+  "imports": [],
+  "exports": [
+    "account_class_valid",
+    "account_normal_side_ok",
+    "aging_bucket",
+    "amount_in_bounds",
+    "approval_status_transition",
+    "consumption_rate_bps",
+    "days_between",
+    "deduction_percent",
+    "fiscal_year_match",
+    "journal_amount_valid",
+    "journal_entry_balanced",
+    "journal_imbalance",
+    "journal_line_flags",
+    "journal_status_transition",
+    "journal_totals_flags",
+    "match_level",
+    "next_sequence",
+    "normal_sign",
+    "payment_kind",
+    "period_in_range",
+    "registration_format_ok",
+    "tax_for_base",
+    "trial_balance_parity"
+  ],
+  "budgets": {
+    "maxBytes": 65536,
+    "maxMemoryPages": 1
+  },
+  "uiResourceUri": "ui://network.awai.kaikei/app",
+  "paritySource": "semantic/model/kaikei-rules.mts"
+}
