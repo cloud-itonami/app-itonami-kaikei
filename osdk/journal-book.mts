@@ -1,3 +1,4 @@
+import { evidenceStore, type Grant } from "./box-evidence.mts";
 import { readFileSync } from "node:fs";
 import { loadKaikeiRulesWasm } from "./kaikei-rules-wasm.mts";
 import { assertGreenCrossSafe, computeValidationDigest, createDomainOsdkRuntime } from "./runtime.mts";
@@ -87,6 +88,24 @@ export async function createJournalBook(input: Scope, accounts: Account[], autho
         if (batch.runtime.getReceipts().length !== batch.journal.length) refuse("receipt-count");
         published = batch;
         return { digest, posted: batch.journal.length };
+      });
+    },
+    /** The host supplies document authorization separately from journal access. */
+    evidence(grant: Grant) {
+      return exclusive(() => {
+        const batch = published ?? refuse("not-posted");
+        allow("export", batch.digest);
+        const receipts = batch.runtime.getReceipts();
+        const anchors = batch.journal.map(({ params, validationDigest }, i) => {
+          const receipt = receipts[i];
+          if (receipt?.executionMode !== "VALIDATE_AND_EXECUTE" || receipt.primaryKeyValue !== params.entryId ||
+              receipt.validationDigest !== validationDigest) refuse("invalid-journal-receipt");
+          return { entryId: params.entryId, validationDigest, total: params.totalDebit, day: params.entryDate };
+        });
+        return evidenceStore(scope, batch.digest, anchors, (target, op, digest) => {
+          allow("export", batch.digest);
+          return grant(target, op, digest);
+        });
       });
     },
     /** Local, sensitive artifacts. Treat CSV as a spreadsheet view and JSON as the lossless row source. */

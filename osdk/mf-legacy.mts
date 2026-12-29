@@ -3,7 +3,7 @@ import type { KaikeiRulesWasm } from "./kaikei-rules-wasm.mts";
 
 export function refuse(code: string): never { throw new Error(code); }
 
-function* records(csv: string) {
+export function* records(csv: string) {
   if (!csv || csv.length > 8_000_000 || /[\u0000\ufffd]/u.test(csv)) refuse("encoding-or-size");
   const text = csv.replace(/^\uFEFF/u, "");
   let i = 0;
