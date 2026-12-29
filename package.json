@@ -15,6 +15,9 @@
     "build:guest": "../../kotoba-lang/amu/bin/amu compile aiueos/kaikei_journal.cljk --target wasm32-browser --policy aiueos/kaikei_journal.policy.edn --output aiueos/kaikei_journal.wasm",
     "test:guest-parity": "node test/guest_parity.mjs ../../kotoba-lang/amu/runtime/browser-host.mjs",
     "build:site": "kbb --backend sci --classpath src:site:../../kotoba-lang/text/src:../../kotoba-lang/jp-go-digital-design-system/src:../../kotoba-lang/html/src:../../kotoba-lang/css/src scripts/build-site.cljk",
+    "wasm:build": "node scripts/kaikei-wasm.mts build",
+    "wasm:verify": "node scripts/kaikei-wasm.mts verify",
+    "test:wasm": "node --test test/kaikei-rules-wasm.test.mts",
     "mcp": "kbb bin/kaikei-mcp"
   },
   "devDependencies": {
