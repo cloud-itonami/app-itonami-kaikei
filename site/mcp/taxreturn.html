@@ -2,15 +2,57 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101918" media="(prefers-color-scheme: dark)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>確定申告の下書き</title>
 <style>
-  body { margin: 0; padding: 1rem; background: #f1f7f5; color: #152b29; font: 1rem/1.5 system-ui, sans-serif; }
-  main { padding: 1rem; border: 1px solid #a9c2bd; border-radius: .75rem; background: #fff; }
+  :root {
+    color-scheme: light dark;
+    --paper: #f6f3ec;
+    --surface: #fffdf7;
+    --ink: #172c29;
+    --muted: #415e57;
+    --action: #00655b;
+    --action-hover: #005047;
+    --on-action: #fffdf7;
+    --focus: #8e381e;
+    --line: #71867e;
+    --rule: color-mix(in srgb, var(--line) 22%, transparent);
+    --radius: .875rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #101918;
+      --surface: #1b2926;
+      --ink: #f0f5ee;
+      --muted: #b4c8bf;
+      --action: #8ee0c5;
+      --action-hover: #a9eedd;
+      --on-action: #0d241d;
+      --focus: #ffac84;
+      --line: #899e94;
+    }
+  }
+  body { margin: 0; padding: 1rem; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, -apple-system, sans-serif; }
+  main { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
   h1 { margin: 0; font-size: 1.25rem; }
-  button { min-height: 2.75rem; border: 0; border-radius: .5rem; padding: .5rem 1rem; background: #005d51; color: #fff; font: inherit; }
-  button:focus-visible { outline: 3px solid #935800; outline-offset: 2px; }
-  button:disabled { opacity: .6; }
+  p { color: var(--ink); }
+  #status { color: var(--muted); }
+  button { min-height: 44px; min-block-size: 44px; border: 1px solid var(--action); border-radius: var(--radius); padding: .5rem 1rem; background: var(--action); color: var(--on-action); font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--action-hover); border-color: var(--action-hover); }
+  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button:disabled { background: transparent; color: var(--muted); border: 1px dashed var(--line); cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 3px solid Highlight; }
+    main, button { border: 1px solid CanvasText; }
+    button { background: Highlight; color: HighlightText; border-color: Highlight; }
+    button:disabled { border-style: dashed; color: GrayText; border-color: GrayText; }
+  }
 </style>
 <main>
   <h1>確定申告の下書き</h1>

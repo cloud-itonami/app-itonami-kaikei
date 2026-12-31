@@ -114,16 +114,16 @@ export function renderAction(op: string, state?: KaikeiProjectionScreenState): V
 
   const submitAttrs: Record<string, string> = {
     type: "button",
-    class: "dads-button kk-semantic-submit",
-    "data-type": "solid-fill",
+    class: "kk-btn kk-semantic-submit",
+    "data-variant": "primary",
     "data-size": "sm",
     "data-submit": contract.op,
     "data-confirm-mode": contract.confirmMode,
   };
   const validateAttrs: Record<string, string> = {
     type: "button",
-    class: "dads-button kk-semantic-validate",
-    "data-type": "outline",
+    class: "kk-btn kk-semantic-validate",
+    "data-variant": "secondary",
     "data-size": "sm",
     "data-validate": contract.op,
   };
@@ -213,8 +213,8 @@ export function renderForbiddenOperations(screenId: KaikeiScreenId): ViewNode[] 
           "button",
           {
             type: "button",
-            class: "dads-button",
-            "data-type": "outline",
+            class: "kk-btn",
+            "data-variant": "secondary",
             "data-size": "sm",
             "data-submit": entry.op,
             disabled: "",
@@ -409,12 +409,12 @@ export function renderConfirmation(card: ConfirmationCard): ViewNode {
       { class: "kk-actions" },
       element(
         "button",
-        { type: "button", class: "dads-button", "data-type": "outline", "data-size": "sm", autofocus: "", "data-decision": "cancel" },
+        { type: "button", class: "kk-btn", "data-variant": "secondary", "data-size": "sm", autofocus: "", "data-decision": "cancel" },
         text("キャンセル"),
       ),
       element(
         "button",
-        { type: "button", class: "dads-button", "data-type": "solid-fill", "data-size": "sm", "data-decision": "approve" },
+        { type: "button", class: "kk-btn", "data-variant": "primary", "data-size": "sm", "data-decision": "approve" },
         text(needsReauth ? "再認証して承認する" : "承認して実行する"),
       ),
     ),
@@ -465,8 +465,8 @@ export function renderKaikeiSemanticPanel(
           "button",
           {
             type: "button",
-            class: "dads-button",
-            "data-type": screenId === activeScreen ? "solid-fill" : "outline",
+            class: "kk-btn",
+            "data-variant": screenId === activeScreen ? "primary" : "secondary",
             "data-size": "sm",
             "data-screen-tab": screenId,
             "aria-pressed": String(screenId === activeScreen),

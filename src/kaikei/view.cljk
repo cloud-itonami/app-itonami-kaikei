@@ -27,11 +27,25 @@
 
 (defn- with-handler [m k f] (if f (assoc m k f) m))
 
+(def ^:private btn-variant
+  {"solid-fill" "primary"
+   "outline" "secondary"
+   "text" "ghost"})
+
+(def ^:private chip-tone
+  {"green" "ok"
+   "orange" "warn"
+   "red" "danger"
+   "blue" "info"
+   "gray" "neutral"})
+
 (defn- btn
   ([h ev label] (btn h ev label {}))
   ([h ev label {:keys [type size disabled class aria-pressed attrs]}]
-   [:button (with-handler (cond-> {:type "button" :class (str "dads-button" (when class (str " " class)))
-                                   :data-type (or type "outline") :data-size (or size "sm")}
+   [:button (with-handler (cond-> {:type "button"
+                                   :class (str "kk-btn" (when class (str " " class)))
+                                   :data-variant (get btn-variant (or type "outline") "secondary")
+                                   :data-size (or size "sm")}
                             disabled (assoc :disabled true)
                             (some? aria-pressed) (assoc :aria-pressed (str aria-pressed))
                             attrs (merge attrs))
@@ -50,36 +64,31 @@
   (btn h ev label (assoc opts :attrs {:data-confirm-trigger key})))
 
 (defn- text-input [h ev value opts]
-  [:span {:class "dads-input-text"}
-   [:input (with-handler (merge {:class "dads-input-text__input" :data-size "sm" :type "text"
+  [:span {:class "kk-input-wrap"}
+   [:input (with-handler (merge {:class "kk-input" :type "text"
                                  :value (or value "")}
                                 opts)
              :on-change (h :value ev))]])
 
 (defn- text-area [h ev value opts]
-  [:span {:class "dads-textarea"}
-   [:textarea (with-handler (merge {:class "dads-textarea__textarea" :rows 4 :value (or value "")} opts)
+  [:span {:class "kk-textarea-wrap"}
+   [:textarea (with-handler (merge {:class "kk-textarea" :rows 4 :value (or value "")} opts)
                 :on-change (h :value ev))]])
 
 (defn- select-el [h ev value options opts]
-  [:span {:class "dads-select"}
-   [:span {:class "dads-select__control"}
-    (into [:select (with-handler (merge {:class "dads-select__select" :data-size "sm"
-                                         :value (str value)}
-                                        opts)
-                     :on-change (h :value ev))]
-          (map (fn [[v label]] [:option {:value (str v)} label]) options))
-    [:svg {:class "dads-select__chevron" :width 16 :height 16 :viewBox "0 0 24 24" :aria-hidden "true"}
-     [:path {:d "M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" :fill "currentcolor"}]]]])
+  [:span {:class "kk-select-wrap"}
+   (into [:select (with-handler (merge {:class "kk-select" :value (str value)} opts)
+                    :on-change (h :value ev))]
+         (map (fn [[v label]] [:option {:value (str v)} label]) options))])
 
 (defn- field [id label control & [support]]
-  [:div {:class "dads-form-control-label" :data-size "sm"}
-   [:label {:class "dads-form-control-label__label" :for id} label]
-   (when support [:p {:class "dads-form-control-label__support-text"} support])
-   [:div control]])
+  [:div {:class "kk-field"}
+   [:label {:class "kk-field__label" :for id} label]
+   (when support [:p {:class "kk-field__support"} support])
+   [:div {:class "kk-field__control"} control]])
 
 (defn- chip [label color]
-  [:span {:class "dads-chip-label" :data-style "text" :data-color color} label])
+  [:span {:class "kk-chip" :data-tone (get chip-tone color "neutral")} label])
 
 ;; ───────── 状態の初期値・導出 ─────────
 

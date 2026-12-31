@@ -1,6 +1,6 @@
 (ns kaikei.app
-  "kaikei-core-kaikei01 appview — reagent + re-frame, view built from
-  jp-go-dds (デジタル庁デザインシステム) hiccup.
+  "kaikei-core-kaikei01 appview — reagent + re-frame, view styled with
+  canonical AWAI-4144 semantic design tokens.
 
   This is a faithful port of the previous Svelte 5 scaffold
   (`svelte/src/routes/+page.svelte`): a static status page showing the app's
@@ -11,50 +11,13 @@
   this repo has never implemented them; see the repo README for what this
   surface actually is (an HTTP boundary, not the accounting engine).
 
-  `public/index.html` is a static shell produced once, at authoring time, by
-  `jp-go-dds.page/->page` run via nbb (JVM-free — see the AGENTS.md runtime
-  priority order). This namespace only requires `jp-go-dds.core`; the browser
-  bundle does not need `jp-go-dds.page` at runtime. Regenerate the shell (e.g.
-  if jp-go-dds's `dds.css` or `page/->page` change) by running this from
-  `appview/kaikei-core-kaikei01/cljs`, with `$R` pointing at the superproject
-  root:
-
-    R=$R
-    D=$R/orgs/kotoba-lang/jp-go-digital-design-system
-    H=$R/orgs/kotoba-lang/html
-    C=$R/orgs/kotoba-lang/css
-    kbb --backend sci --classpath \"$D/src:$D/resources:$H/src:$C/src\" -e '
-    (ns g (:require [jp-go-dds.page :as page] [\"fs\" :as fs]))
-    (def css (fs/readFileSync \"'\"$D\"'/resources/jp_go_dds/dds.css\" \"utf8\"))
-    (fs/writeFileSync \"public/index.html\"
-      (page/->page {:title \"kaikei-core-kaikei01\" :lang \"en\"
-                    :description \"Kaikei Core Kaikei01 — appview scaffold\"
-                    :css css}
-                   [:div {:id \"app\"} \"kaikei-core-kaikei01 loading…\"]
-                   [:noscript \"kaikei-core-kaikei01 requires JavaScript.\"]
-                   [:script {:src \"js/app.js\"}]))'
-
-  jp-go-dds is pinned in this namespace's `deps.edn` at the upstream `main`
-  tip as of the day this file was last touched; advance that sha, not this
-  docstring's example, when regenerating later.
-
-  Two details above are easy to get wrong, and both fail silently — the
-  regenerated page still renders correctly in a browser:
-
-  - `:lang` is \"en\", not \"ja\". An earlier version of this docstring said
-    \"ja\", so running it would have changed the document language.
-  - `->page` does not emit a `<noscript>` fallback; it has to be passed as
-    a child. An earlier version of this docstring omitted it, so running it
-    would have dropped the no-JavaScript message.
-
-  Advancing the pin without re-running this command leaves the shell at the
-  old sha. That happened here: the pin moved to 3950c1ae while the shell
-  stayed at dc4602dc, and comparing the vendored `dds.css` between the two
-  shas does not reveal it — `->page` concatenates `dds.css` with
-  `jp-go-dds.core/ext-css`, and both upstream fixes live in core.cljc."
+  `public/index.html` is a self-contained static HTML5 shell (`lang=\"en\"`,
+  with `<noscript>` fallback and `<script src=\"js/app.js\"></script>`) that
+  inlines the canonical AWAI-4144 light/dark design tokens and accessible base
+  CSS (WCAG 2.2 AA, 44px minimum tap target, 3px `:focus-visible` outline,
+  `prefers-reduced-motion: reduce`, and `forced-colors: active`)."
   (:require [reagent.dom :as rdom]
-            [re-frame.core :as rf]
-            [jp-go-dds.core :as dds]))
+            [re-frame.core :as rf]))
 
 ;; -- db ------------------------------------------------------------------
 ;;
@@ -103,9 +66,9 @@
 
 (defn- list-or-empty [items empty-message]
   (if (seq items)
-    (into [:ul {:class "dds-ext-stack"}]
+    (into [:ul {:class "awai-stack"}]
           (map (fn [item] [:li item]) items))
-    [:p {:class "dds-ext-lead"} empty-message]))
+    [:p {:class "awai-lead"} empty-message]))
 
 (defn app-view []
   (let [title @(rf/subscribe [:title])
@@ -117,32 +80,29 @@
         vars @(rf/subscribe [:vars])
         xrpc? @(rf/subscribe [:xrpc?])
         relative-path @(rf/subscribe [:relative-path])]
-    (dds/container
-     (dds/section
-      {}
-      [:p {:class "dds-ext-lead"} (str "Cloudflare " kind)]
-      (dds/heading 1 title)
-      [:span the-name])
+    [:div {:class "awai-container"}
+     [:section {:class "awai-section"}
+      [:p {:class "awai-lead"} (str "Cloudflare " kind)]
+      [:h1 {:class "awai-heading"} title]
+      [:span {:class "awai-meta awai-mono"} the-name]]
 
-     (dds/section
-      {}
-      (dds/grid
-       {}
-       (dds/card [:span "Project"] [:strong project])
-       (dds/card [:span "Routes"] [:strong (str route-count)])
-       (dds/card [:span "XRPC"] [:strong (if xrpc? "enabled" "not configured")])))
+     [:section {:class "awai-section"}
+      [:div {:class "awai-grid"}
+       [:div {:class "awai-card"} [:span {:class "awai-card__label"} "Project"] [:strong project]]
+       [:div {:class "awai-card"} [:span {:class "awai-card__label"} "Routes"] [:strong (str route-count)]]
+       [:div {:class "awai-card"} [:span {:class "awai-card__label"} "XRPC"] [:strong (if xrpc? "enabled" "not configured")]]]]
 
-     (dds/section
-      {:title "Public Routes"}
-      (list-or-empty routes "No public route is declared next to this app surface."))
+     [:section {:class "awai-section"}
+      [:h2 {:class "awai-heading"} "Public Routes"]
+      (list-or-empty routes "No public route is declared next to this app surface.")]
 
-     (dds/section
-      {:title "Runtime Bindings"}
-      (list-or-empty vars "No public vars are declared in the nearest wrangler config."))
+     [:section {:class "awai-section"}
+      [:h2 {:class "awai-heading"} "Runtime Bindings"]
+      (list-or-empty vars "No public vars are declared in the nearest wrangler config.")]
 
-     (dds/section
-      {:title "Source"}
-      [:p relative-path]))))
+     [:section {:class "awai-section"}
+      [:h2 {:class "awai-heading"} "Source"]
+      [:p {:class "awai-mono"} relative-path]]]))
 
 ;; -- init --------------------------------------------------------------------
 

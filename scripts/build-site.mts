@@ -16,7 +16,6 @@ const root = resolve(import.meta.dirname, "..");
 const outDir = resolve(root, process.argv[2] ?? "out/site");
 const siteEdnPath = join(root, "site", "site.edn");
 const pageCljkPath = join(root, "site", "kaikei", "page.cljk");
-const appviewHtmlPath = join(root, "appview", "kaikei-core-kaikei01", "cljs", "public", "index.html");
 
 const rawSiteEdn = readFileSync(siteEdnPath, "utf8");
 
@@ -168,30 +167,6 @@ function readAppCss(pageCljk: string): string {
     throw new Error("could not extract app-css string from site/kaikei/page.cljk");
   }
   return literals[1];
-}
-
-function resolveDdsCss(): string {
-  const candidates = [
-    process.env.DDS_CSS,
-    process.env.KOTOBA_LANG
-      ? join(process.env.KOTOBA_LANG, "jp-go-digital-design-system", "resources", "jp_go_dds", "dds.css")
-      : undefined,
-    resolve(root, "..", "..", "kotoba-lang", "jp-go-digital-design-system", "resources", "jp_go_dds", "dds.css"),
-  ].filter((p): p is string => Boolean(p));
-
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      return readFileSync(candidate, "utf8");
-    }
-  }
-
-  // Fallback: reuse the vendored DADS stylesheet already checked into the repo.
-  const html = readFileSync(appviewHtmlPath, "utf8");
-  const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(html);
-  if (!styleMatch) {
-    throw new Error(`vendored DADS CSS not found in ${appviewHtmlPath}`);
-  }
-  return styleMatch[1];
 }
 
 // Standalone CLJS shim for the kotoba.lang.text functions used by src/kaikei/*.cljk
@@ -350,7 +325,6 @@ emitBrowserTsModule("semantic/browser.mts", "semantic/browser.js", [
   [/from\s+["']\.\/view\.mts["']/g, 'from "./view.js"'],
 ]);
 
-const ddsCss = resolveDdsCss();
 const appCss = readAppCss(readFileSync(pageCljkPath, "utf8"));
 const vendorScripts = vendorFiles.map((f) => `    <script src="./vendor/${f}"></script>`).join("\n");
 const scittleScripts = [...externalEntries, ...sourceEntries]
@@ -362,12 +336,12 @@ const html = `<!DOCTYPE html>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101918" media="(prefers-color-scheme: dark)">
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}">
-    <style>${ddsCss}
-${appCss}</style>
+    <style>${appCss}</style>
 ${vendorScripts}
 ${scittleScripts}
   </head>
