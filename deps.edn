@@ -8,9 +8,7 @@
          :git/sha "8c5b1bdafd70de1a36d2a6c3e1b71d415727225d"
          :deps/root "lib/kotoba.text"}}
  :aliases
- {;; site/kaikei/page.cljk（SSR の殻）は DADS と kotoba-lang/html を引くので
-  ;; ライブラリの :paths から外す。west レイアウトの local/root。
-  :site {:extra-paths ["site"]
-         :extra-deps {io.github.kotoba-lang/jp-go-dds
-                      {:local/root "../../kotoba-lang/jp-go-digital-design-system"}}}
+ {;; site/kaikei/page.cljk（SSR の殻）は AWAI-4144 既定トークンを内蔵する。
+  ;; ライブラリの :paths から外しておく。
+  :site {:extra-paths ["site"]}
   :test {:extra-paths ["test"]}}}

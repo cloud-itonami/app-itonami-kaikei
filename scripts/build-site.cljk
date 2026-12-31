@@ -3,10 +3,10 @@
 ;; スモークテスト用で、公開の正本は cloud-itonami 側の生成器。
 ;;
 ;;   kbb --backend sci \
-;;     --classpath "src:site:../../kotoba-lang/text/src:../../kotoba-lang/jp-go-digital-design-system/src:../../kotoba-lang/html/src:../../kotoba-lang/css/src" \
+;;     --classpath "src:site:../../kotoba-lang/text/src" \
 ;;     scripts/build-site.cljk [out-dir]
 ;;
-;; 環境変数: KOTOBA_LANG（既定 ../../kotoba-lang）、DDS_CSS（dds.css のパス）。
+;; 環境変数: KOTOBA_LANG（既定 ../../kotoba-lang）。
 (ns build-site
   (:require ["fs" :as fs]
             ["path" :as path]
@@ -61,16 +61,10 @@
       (fs/mkdirSync (str out-dir "/runtime") #js {:recursive true})
       (fs/writeFileSync (str out-dir "/runtime/kotoba-client-runtime.js") bytes))))
 
-(def dds-css
-  (fs/readFileSync (or (aget js/process.env "DDS_CSS")
-                       (str kotoba-lang "/jp-go-digital-design-system/resources/jp_go_dds/dds.css"))
-                   "utf8"))
-
 (def document (resolve (symbol (str (get-in site [:page :ns])) (str (get-in site [:page :fn])))))
 
 (def html
-  (document {:css dds-css
-             :scittle-root out-dir
+  (document {:scittle-root out-dir
              :vendor-scripts (mapv #(str "vendor/" %) (:vendor site))
              :scittle-scripts (mapv :to (concat (:external site) (:sources site)))}))
 

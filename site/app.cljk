@@ -1005,14 +1005,14 @@
        (when (:legacy-backup? ui)
          [:div
           [:p "旧保存データの控えを取り出せます。最新の帳簿とは限らず、元ファイルは含みません。JSON は帳簿として取り込めますが、一部の値や画面設定を保持できないことがあります。取り込み後に内容を確認し、EDN の控えも保管してください。"]
-          [:button {:type "button" :on-click (fn [_] (rf/dispatch [:export-legacy-backup]))} "旧保存データを控えとして保存（EDN）"]
-          [:button {:type "button" :on-click (fn [_] (rf/dispatch [:export-legacy-json]))} "旧帳簿を取り込み用 JSON として保存"]])
+          [:button {:type "button" :class "kk-btn" :data-variant "secondary" :data-size "sm" :on-click (fn [_] (rf/dispatch [:export-legacy-backup]))} "旧保存データを控えとして保存（EDN）"]
+          [:button {:type "button" :class "kk-btn" :data-variant "secondary" :data-size "sm" :on-click (fn [_] (rf/dispatch [:export-legacy-json]))} "旧帳簿を取り込み用 JSON として保存"]])
        (when-let [err (:legacy-backup-error ui)] [:p {:class "kk-warnings" :role "alert"} err])]
       [:<>
      (when (:legacy-extra? ui)
        [:div {:class "kk-warnings kk-app" :role "alert"}
         [:p "別の旧保存データがこの端末に残っています。現在の帳簿とは異なる可能性があります。消去せず、控えを保存して内容を確認してください。"]
-        [:button {:type "button" :on-click (fn [_] (rf/dispatch [:export-legacy-backup]))} "旧保存データを控えとして保存（EDN）"]])
+        [:button {:type "button" :class "kk-btn" :data-variant "secondary" :data-size "sm" :on-click (fn [_] (rf/dispatch [:export-legacy-backup]))} "旧保存データを控えとして保存（EDN）"]])
      (when-let [old (:old-ledger ui)]
        [:section {:class "kk-app" :aria-label "前の版の帳簿の控え" :data-old-ledger (name old)}
         [:p (if (= old :unchanged)
@@ -1021,10 +1021,10 @@
         [:p "これからは、計上した仕訳を取り消すと、削除せずに反対の仕訳を足します。変更した帳簿を前の版へ戻すことはできません。kaikei を開いているほかのタブは、再読み込みしてください。"]
         [:p "JSON は kaikei に取り込めます。EDN は保存データそのものです。どちらも、取り込んだ元のファイルの中身は含みません。"]
         [:div {:class "kk-toolbar-group"}
-         [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:export-old-ledger :json]))} "前の版の帳簿を JSON で保存"]
-         [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:export-old-ledger :edn]))} "前の版の保存データを EDN で保存"]
+         [:button {:type "button" :class "kk-btn" :data-size "sm" :data-variant "secondary" :on-click (fn [_] (rf/dispatch [:export-old-ledger :json]))} "前の版の帳簿を JSON で保存"]
+         [:button {:type "button" :class "kk-btn" :data-size "sm" :data-variant "secondary" :on-click (fn [_] (rf/dispatch [:export-old-ledger :edn]))} "前の版の保存データを EDN で保存"]
          (when (and (= old :kept) (:old-ledger-saved? ui))
-           [:button {:type "button" :class "dads-button" :data-size "sm" :data-type "outline" :on-click (fn [_] (rf/dispatch [:drop-old-ledger]))} "保存したので、この端末の控えを消す"])]
+           [:button {:type "button" :class "kk-btn" :data-size "sm" :data-variant "secondary" :on-click (fn [_] (rf/dispatch [:drop-old-ledger]))} "保存したので、この端末の控えを消す"])]
         (when-let [err (:old-ledger-error ui)] [:p {:class "kk-warnings" :role "alert"} err])])
      (when-let [e (:store-error ui)]
        [:p {:class "kk-warnings kk-app" :role "alert"}
